@@ -1,0 +1,163 @@
+{
+  "stage": "code-generation",
+  "unit": "u2-type-customization",
+  "version": 1,
+  "writes": [
+    {
+      "path": ".github/pull_request_template.md"
+    },
+    {
+      "path": "docs/deployment.md"
+    },
+    {
+      "path": "docs/third-party-assets.md"
+    },
+    {
+      "path": "e2e/u1-walking-skeleton.spec.ts"
+    },
+    {
+      "path": "e2e/u2-type-customization.spec.ts"
+    },
+    {
+      "path": "eslint.config.js"
+    },
+    {
+      "path": "package.json"
+    },
+    {
+      "path": "src/diagnostics/log.ts"
+    },
+    {
+      "path": "src/domain/GarbageCatalog.test.ts"
+    },
+    {
+      "path": "src/domain/WeeklyArrangement.test.ts"
+    },
+    {
+      "path": "src/domain/WeeklyArrangement.ts"
+    },
+    {
+      "path": "src/domain/editorDraft.test.ts"
+    },
+    {
+      "path": "src/domain/editorDraft.ts"
+    },
+    {
+      "path": "src/domain/model/emoji.test.ts"
+    },
+    {
+      "path": "src/domain/model/emoji.ts"
+    },
+    {
+      "path": "src/domain/model/graphemes.test.ts"
+    },
+    {
+      "path": "src/domain/model/graphemes.ts"
+    },
+    {
+      "path": "src/domain/model/icons.test.ts"
+    },
+    {
+      "path": "src/domain/model/icons.ts"
+    },
+    {
+      "path": "src/domain/model/parseGarbageTypes.test.ts"
+    },
+    {
+      "path": "src/domain/model/parseGarbageTypes.ts"
+    },
+    {
+      "path": "src/domain/model/types.test.ts"
+    },
+    {
+      "path": "src/domain/model/types.ts"
+    },
+    {
+      "path": "src/domain/model/validateDraft.test.ts"
+    },
+    {
+      "path": "src/domain/model/validateDraft.ts"
+    },
+    {
+      "path": "src/i18n/messages.test.ts"
+    },
+    {
+      "path": "src/i18n/messages.ts"
+    },
+    {
+      "path": "src/lint/iconImportRules.test.ts"
+    },
+    {
+      "path": "src/storage/SettingsStorage.test.ts"
+    },
+    {
+      "path": "src/styles/app.css"
+    },
+    {
+      "path": "src/ui/CalendarScreen.test.tsx"
+    },
+    {
+      "path": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "path": "src/ui/ColorPicker.test.tsx"
+    },
+    {
+      "path": "src/ui/ColorPicker.tsx"
+    },
+    {
+      "path": "src/ui/ConfirmDialog.test.tsx"
+    },
+    {
+      "path": "src/ui/ConfirmDialog.tsx"
+    },
+    {
+      "path": "src/ui/IconPicker.test.tsx"
+    },
+    {
+      "path": "src/ui/IconPicker.tsx"
+    },
+    {
+      "path": "src/ui/ModalFrame.test.tsx"
+    },
+    {
+      "path": "src/ui/ModalFrame.tsx"
+    },
+    {
+      "path": "src/ui/NameInput.test.tsx"
+    },
+    {
+      "path": "src/ui/NameInput.tsx"
+    },
+    {
+      "path": "src/ui/PrintSheet.tsx"
+    },
+    {
+      "path": "src/ui/ScheduleInput.test.tsx"
+    },
+    {
+      "path": "src/ui/ScheduleInput.tsx"
+    },
+    {
+      "path": "src/ui/TypeBadge.test.tsx"
+    },
+    {
+      "path": "src/ui/TypeDot.tsx"
+    },
+    {
+      "path": "src/ui/TypeEditor.test.tsx"
+    },
+    {
+      "path": "src/ui/TypeEditor.tsx"
+    },
+    {
+      "path": "src/ui/WeekdayCalendar.test.tsx"
+    },
+    {
+      "path": "src/ui/WeekdayCalendar.tsx"
+    },
+    {
+      "path": "src/ui/useRovingRadio.ts"
+    }
+  ]
+}

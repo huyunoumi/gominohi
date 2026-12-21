@@ -1,0 +1,122 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u3-language-and-safety",
+  "upstream_ids": [
+    "NFR1.5",
+    "NFR2.4",
+    "NFR3.11",
+    "NFR3.12",
+    "NFR4.10",
+    "NFR4.11",
+    "NFR5.10",
+    "NFR5.11",
+    "NFR6.7",
+    "NFR7.11",
+    "NFR7.15",
+    "NFR7.12",
+    "NFR7.13",
+    "NFR5.1",
+    "NFR7.14",
+    "NFR9.10",
+    "NFR9.11",
+    "NFR8.4",
+    "NFR10.4"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.5",
+      "status": "OK",
+      "target": "cicd-pipeline 段階5: 単体・画面の部品のテストで確かめ、CI で必須（detectLanguage）と cicd-pipeline 段階9: U3 の通しのテスト（Chromium・WebKit）（locale ごと）"
+    },
+    {
+      "id": "NFR2.4",
+      "status": "OK",
+      "target": "cicd-pipeline 段階9: U3 の通しのテスト（Chromium・WebKit）（幅 320px・4種類のカード）"
+    },
+    {
+      "id": "NFR3.11",
+      "status": "OK",
+      "target": "cicd-pipeline 段階5: 単体・画面の部品のテストで確かめ、CI で必須（選んだ直後に変わる）"
+    },
+    {
+      "id": "NFR3.12",
+      "status": "OK",
+      "target": "cicd-pipeline 段階7: npm run size の上限 200KB"
+    },
+    {
+      "id": "NFR4.10",
+      "status": "OK",
+      "target": "cicd-pipeline 段階5: 単体・画面の部品のテストで確かめ、CI で必須（役割・閉じるボタンの名前・フォーカス）"
+    },
+    {
+      "id": "NFR4.11",
+      "status": "OK",
+      "target": "cicd-pipeline 段階5: 単体・画面の部品のテストで確かめ、CI で必須（ラベル・lang）"
+    },
+    {
+      "id": "NFR5.10",
+      "status": "OK",
+      "target": "cicd-pipeline 段階5: 単体・画面の部品のテストで確かめ、CI で必須（区分が null のまま）と cicd-pipeline 段階9: U3 の通しのテスト（Chromium・WebKit）（外への通信0件）"
+    },
+    {
+      "id": "NFR5.11",
+      "status": "OK",
+      "target": "cicd-pipeline 段階5: 単体・画面の部品のテストで確かめ、CI で必須（記録の見張り）と monitoring-design の記録の決まり"
+    },
+    {
+      "id": "NFR6.7",
+      "status": "OK",
+      "target": "cicd-pipeline 段階3: 静的チェック（dangerouslySetInnerHTML の禁止）と段階5"
+    },
+    {
+      "id": "NFR7.11",
+      "status": "OK",
+      "target": "cicd-pipeline 段階5: 単体・画面の部品のテストで確かめ、CI で必須（書き込み0回）と cicd-pipeline 段階9: U3 の通しのテスト（Chromium・WebKit）（壊れた内容が残る）"
+    },
+    {
+      "id": "NFR7.15",
+      "status": "OK",
+      "target": "cicd-pipeline 段階9: U3 の通しのテスト（Chromium・WebKit）（localStorage を例外にして開く）"
+    },
+    {
+      "id": "NFR7.12",
+      "status": "OK",
+      "target": "cicd-pipeline 段階5: 単体・画面の部品のテストで確かめ、CI で必須と cicd-pipeline 段階9: U3 の通しのテスト（Chromium・WebKit）（版 2 の内容が残る）"
+    },
+    {
+      "id": "NFR7.13",
+      "status": "OK",
+      "target": "cicd-pipeline 段階5: 単体・画面の部品のテストで確かめ、CI で必須（起動の流れ）"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "cicd-pipeline 段階9: U3 の通しのテスト（Chromium・WebKit）（言語の切り替えの流れで外への通信0件）"
+    },
+    {
+      "id": "NFR7.14",
+      "status": "OK",
+      "target": "cicd-pipeline 段階5: 単体・画面の部品のテストで確かめ、CI で必須（やめる・Escape で書き込み0回）"
+    },
+    {
+      "id": "NFR9.10",
+      "status": "OK",
+      "target": "cicd-pipeline 段階5: 行カバレッジ 80% の対象に detectLanguage.ts・Localization.ts・SettingsStorage.ts"
+    },
+    {
+      "id": "NFR9.11",
+      "status": "OK",
+      "target": "cicd-pipeline 段階9: e2e/u3-language-and-safety.spec.ts、test:e2e は e2e/ の全体"
+    },
+    {
+      "id": "NFR8.4",
+      "status": "OK",
+      "target": "cicd-pipeline 段階8: 依存部品を足さない"
+    },
+    {
+      "id": "NFR10.4",
+      "status": "OK",
+      "target": "infrastructure-specification Deployment の通信の経路: CSP（vercel.json）を変えない"
+    }
+  ]
+}

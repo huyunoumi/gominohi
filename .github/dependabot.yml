@@ -1,0 +1,26 @@
+# 依存部品の版の更新（infrastructure-specification.md、Q2：A）。
+# 月に1回、npm と GitHub Actions のそれぞれで、ふつうの版の更新を1つのプルリクエストにまとめる。
+# 弱点を直す版（security updates）は、見つかりしだい別に届く。
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      npm-dependencies:
+        applies-to: version-updates
+        patterns:
+          - '*'
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        applies-to: version-updates
+        patterns:
+          - '*'

@@ -1,0 +1,146 @@
+{
+  "stage": "nfr-design",
+  "unit": "u2-type-customization",
+  "upstream_ids": [
+    "NFR1.1",
+    "NFR4.3",
+    "NFR1.3",
+    "NFR2.2",
+    "NFR3.5",
+    "NFR3.3",
+    "NFR3.6",
+    "NFR3.4",
+    "NFR3.7",
+    "NFR4.4",
+    "NFR4.5",
+    "NFR4.1",
+    "NFR4.6",
+    "NFR4.7",
+    "NFR5.1",
+    "NFR7.3",
+    "NFR6.5",
+    "NFR5.5",
+    "NFR7.4",
+    "NFR5.6",
+    "NFR7.5",
+    "NFR7.6",
+    "NFR7.7"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "performance-design 2・4: U1 の作りのまま、通しのテストを Chromium・WebKit で動かす。inert がない環境でも Tab の閉じ込めで動く"
+    },
+    {
+      "id": "NFR4.3",
+      "status": "OK",
+      "target": "performance-design 5: 上限のデータに絵文字と第N週を含めて A4 横1枚・10pt 以上を測る"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "performance-design 1: 絵文字の表を1か所に置き、Unicode 11.0 までの固定の一覧に30個すべてがあることを単体テストで確かめる"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "performance-design 3: 768px 未満は画面全体、以上は 560px の小窓、一覧は折り返し、通しのテストで scrollWidth を測る"
+    },
+    {
+      "id": "NFR3.5",
+      "status": "OK",
+      "target": "performance-design 1: 名前付きの取り込みだけ、ESLint で全体・動的な取り込みを禁止、線画の表が13個であることを単体テスト"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "performance-design 1: U1 の CI の大きさの確かめのまま"
+    },
+    {
+      "id": "NFR3.6",
+      "status": "OK",
+      "target": "performance-design 2: 下書きは画面の中の状態、書き込みは保存の1回、変わったときだけ計算"
+    },
+    {
+      "id": "NFR3.4",
+      "status": "OK",
+      "target": "performance-design 2: 保存から曜日カレンダーが変わるまで1秒以内を通しのテストで測る"
+    },
+    {
+      "id": "NFR3.7",
+      "status": "OK",
+      "target": "performance-design 2: 20種類・5種類のデータで追加・編集・削除の通しのテスト"
+    },
+    {
+      "id": "NFR4.4",
+      "status": "OK",
+      "target": "performance-design 4: 枠・✓・塗りと文字の太さ、aria-checked・aria-pressed"
+    },
+    {
+      "id": "NFR4.5",
+      "status": "OK",
+      "target": "performance-design 4: U1 の色の表と明るさの差のテスト、絵文字は aria-hidden の飾り"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "performance-design 4: U1 の色の表と明るさの差のテストをそのまま使う"
+    },
+    {
+      "id": "NFR4.6",
+      "status": "OK",
+      "target": "performance-design 3: ボタンは min-width・min-height 44px、getBoundingClientRect で測る"
+    },
+    {
+      "id": "NFR4.7",
+      "status": "OK",
+      "target": "performance-design 4: ModalFrame に開閉の指す場所・inert・Escape・Tab の閉じ込めをまとめ、画面の部品のテストで確かめる"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "security-design 1: U2 の通しのテストにも通信の記録を付けて外への通信0件"
+    },
+    {
+      "id": "NFR7.3",
+      "status": "OK",
+      "target": "security-design 4・logical-components: U1 の保存の作りのまま（書けなくても画面の中を保つ）"
+    },
+    {
+      "id": "NFR6.5",
+      "status": "OK",
+      "target": "security-design 2: React の文字の差し込みだけ、Localization の差し込みは文字列をつなぐだけ、img が作られないことを画面の部品のテスト"
+    },
+    {
+      "id": "NFR5.5",
+      "status": "OK",
+      "target": "security-design 1: 入力欄は名前の1つだけ、例の文字はゴミの名前"
+    },
+    {
+      "id": "NFR7.4",
+      "status": "OK",
+      "target": "security-design 3: parseGarbageTypes の1か所、記号は ReadonlySet で照合、UTF-16 の長さ200の粗い上限を書記素を数える前に置く"
+    },
+    {
+      "id": "NFR5.6",
+      "status": "OK",
+      "target": "security-design 1: 絵文字は端末の文字、線画はプログラムの中の絵、CSP は変えない、third-party-assets.md に8個を足す"
+    },
+    {
+      "id": "NFR7.5",
+      "status": "OK",
+      "target": "security-design 4: useRef の同期の印で2回目を捨てる"
+    },
+    {
+      "id": "NFR7.6",
+      "status": "OK",
+      "target": "security-design 4: 全体を1回の setItem で書く、通しのテストで2つのページ"
+    },
+    {
+      "id": "NFR7.7",
+      "status": "OK",
+      "target": "security-design 4: schemaVersion 1 のまま、docs/deployment.md に公開前の互換の確かめを足す"
+    }
+  ]
+}

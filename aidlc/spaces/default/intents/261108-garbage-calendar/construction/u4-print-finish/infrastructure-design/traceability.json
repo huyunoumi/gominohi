@@ -1,0 +1,116 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u4-print-finish",
+  "upstream_ids": [
+    "NFR1.4",
+    "NFR4.9",
+    "NFR8.3",
+    "NFR10.3",
+    "NFR9.7",
+    "NFR3.8",
+    "NFR7.9",
+    "NFR3.9",
+    "NFR3.10",
+    "NFR2.3",
+    "NFR4.8",
+    "NFR5.7",
+    "NFR7.10",
+    "NFR5.8",
+    "NFR6.6",
+    "NFR7.8",
+    "NFR5.9",
+    "NFR7.2"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.4",
+      "status": "OK",
+      "target": "cicd-pipeline 段階9（Chromium の page.pdf 1ページ、WebKit の高さ190mm以下）と「実機の印刷の確かめ」の手順書・プルリクエストのひな形の確認欄"
+    },
+    {
+      "id": "NFR4.9",
+      "status": "OK",
+      "target": "cicd-pipeline 段階5: 単体・画面の部品のテストで確かめ、CI で必須（ラベルと文字数の結び付き）"
+    },
+    {
+      "id": "NFR8.3",
+      "status": "OK",
+      "target": "cicd-pipeline 段階8・infrastructure-specification Deployment: 依存部品・有料サービスを足さない"
+    },
+    {
+      "id": "NFR10.3",
+      "status": "OK",
+      "target": "cicd-pipeline「公開後の確認」: vercel.json を変えず、U1 の CSP の値の確かめをそのまま使う"
+    },
+    {
+      "id": "NFR9.7",
+      "status": "OK",
+      "target": "cicd-pipeline 段階5・monitoring-design Metrics: 行カバレッジ80%未満で失敗"
+    },
+    {
+      "id": "NFR3.8",
+      "status": "OK",
+      "target": "cicd-pipeline 段階5: 単体・画面の部品のテストで確かめ、CI で必須（偽の時計で0.5秒・1回）"
+    },
+    {
+      "id": "NFR7.9",
+      "status": "OK",
+      "target": "cicd-pipeline 段階5: 単体・画面の部品のテストで確かめ、CI で必須（保存の失敗でも印刷する）"
+    },
+    {
+      "id": "NFR3.9",
+      "status": "OK",
+      "target": "cicd-pipeline 段階5: 単体・画面の部品のテストで確かめ、CI で必須（flushSync のあとの見出し、window.print が1回）"
+    },
+    {
+      "id": "NFR3.10",
+      "status": "OK",
+      "target": "cicd-pipeline 段階7: 圧縮後 200KB を超えたら失敗"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "OK",
+      "target": "cicd-pipeline 段階9: e2e/u4-print-finish.spec.ts（Chromium・WebKit）で確かめ、CI で必須（幅 320px）"
+    },
+    {
+      "id": "NFR4.8",
+      "status": "OK",
+      "target": "cicd-pipeline 段階9: e2e/u4-print-finish.spec.ts（Chromium・WebKit）で確かめ、CI で必須（10pt 以上・枠線 0.5pt）と手順書の白黒の確かめ"
+    },
+    {
+      "id": "NFR5.7",
+      "status": "OK",
+      "target": "cicd-pipeline 段階5: 単体・画面の部品のテストで確かめ、CI で必須（入力欄の属性）"
+    },
+    {
+      "id": "NFR7.10",
+      "status": "OK",
+      "target": "cicd-pipeline 段階4・5: 型と画面の部品のテスト（clearTitle のあと・自分の保存のあと）"
+    },
+    {
+      "id": "NFR5.8",
+      "status": "OK",
+      "target": "cicd-pipeline 段階9: e2e/u4-print-finish.spec.ts（Chromium・WebKit）で確かめ、CI で必須（外への通信0件）"
+    },
+    {
+      "id": "NFR6.6",
+      "status": "OK",
+      "target": "cicd-pipeline 段階3・5・9: 静的チェックの禁止、XSS のタイトルの部品のテスト、dialog と CSP の違反が0件"
+    },
+    {
+      "id": "NFR7.8",
+      "status": "OK",
+      "target": "cicd-pipeline 段階5: 単体・画面の部品のテストで確かめ、CI で必須（決まりの層と起動の流れ）"
+    },
+    {
+      "id": "NFR5.9",
+      "status": "OK",
+      "target": "monitoring-design Logs & Tracing・cicd-pipeline 段階5: 記録にタイトルを出さないことをテストで確かめる"
+    },
+    {
+      "id": "NFR7.2",
+      "status": "OK",
+      "target": "monitoring-design Logs & Tracing: 記録はブラウザのコンソールだけ、外へ送らない"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "stage": "code-generation",
+  "unit": "u4-print-finish",
+  "version": 1,
+  "writes": [
+    {
+      "path": ".github/pull_request_template.md"
+    },
+    {
+      "path": "docs/deployment.md"
+    },
+    {
+      "path": "e2e/u4-print-finish.spec.ts"
+    },
+    {
+      "path": "package.json"
+    },
+    {
+      "path": "src/domain/PrintSheetModel.test.ts"
+    },
+    {
+      "path": "src/domain/PrintSheetModel.ts"
+    },
+    {
+      "path": "src/domain/model/types.test.ts"
+    },
+    {
+      "path": "src/domain/model/types.ts"
+    },
+    {
+      "path": "src/domain/printTitle.test.ts"
+    },
+    {
+      "path": "src/domain/printTitle.ts"
+    },
+    {
+      "path": "src/i18n/messages.test.ts"
+    },
+    {
+      "path": "src/i18n/messages.ts"
+    },
+    {
+      "path": "src/styles/app.css"
+    },
+    {
+      "path": "src/ui/CalendarScreen.test.tsx"
+    },
+    {
+      "path": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "path": "src/ui/MobilePrintHint.test.tsx"
+    },
+    {
+      "path": "src/ui/MobilePrintHint.tsx"
+    },
+    {
+      "path": "src/ui/PrintPanel.test.tsx"
+    },
+    {
+      "path": "src/ui/PrintPanel.tsx"
+    },
+    {
+      "path": "src/ui/PrintSheet.test.tsx"
+    },
+    {
+      "path": "src/ui/PrintSheet.tsx"
+    },
+    {
+      "path": "src/ui/TitleInput.test.tsx"
+    },
+    {
+      "path": "src/ui/TitleInput.tsx"
+    }
+  ]
+}

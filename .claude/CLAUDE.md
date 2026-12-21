@@ -1,5 +1,10 @@
 @.claude/rules/aidlc.md
 
+## 言語
+
+- ユーザーとのやり取りはすべて日本語で行う（説明、進捗の報告、質問、選択肢の説明、承認の確認を含む）。
+- 作成する資料も日本語で書く。ただし、決まった書式として英語のまま残すもの（`[Answer]:` や `Approve` などの選択肢名、見出し、ID、コード、ファイル名）はそのままにする。
+
 <!--
   The @-line above pulls the AIDLC method into Claude's ambient context. It is
   the first hop of a reference chain: CLAUDE.md imports @.claude/rules/aidlc.md,

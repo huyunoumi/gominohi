@@ -1,0 +1,155 @@
+{
+  "stage": "functional-design",
+  "unit": "u3-language-and-safety",
+  "upstream_ids": [
+    "AC1.2.1",
+    "AC1.2.2",
+    "AC1.2.3",
+    "AC1.2.4",
+    "AC1.3.1",
+    "AC1.3.2",
+    "AC1.3.3",
+    "AC6.2.1",
+    "AC6.2.2",
+    "AC6.3.1",
+    "AC6.3.2",
+    "AC6.3.3",
+    "AC6.3.4",
+    "AC6.3.5",
+    "AC6.4.1",
+    "AC6.4.2",
+    "AC6.4.3",
+    "AC6.5.1",
+    "AC6.5.2",
+    "AC6.5.3"
+  ],
+  "coverage": [
+    {
+      "id": "AC1.2.1",
+      "status": "OK",
+      "target": "BR3.1"
+    },
+    {
+      "id": "AC1.2.2",
+      "status": "OK",
+      "target": "BR3.2"
+    },
+    {
+      "id": "AC1.2.3",
+      "status": "OK",
+      "target": "BR3.2"
+    },
+    {
+      "id": "AC1.2.4",
+      "status": "OK",
+      "target": "BR3.1"
+    },
+    {
+      "id": "AC1.3.1",
+      "status": "OK",
+      "target": "BR1.1"
+    },
+    {
+      "id": "AC1.3.2",
+      "status": "OK",
+      "target": "BR1.1"
+    },
+    {
+      "id": "AC1.3.3",
+      "status": "OK",
+      "target": "BR1.3"
+    },
+    {
+      "id": "AC6.2.1",
+      "status": "OK",
+      "target": "BR3.1"
+    },
+    {
+      "id": "AC6.2.2",
+      "status": "OK",
+      "target": "BR3.4"
+    },
+    {
+      "id": "AC6.3.1",
+      "status": "OK",
+      "target": "BR2.1, BR3.1"
+    },
+    {
+      "id": "AC6.3.2",
+      "status": "OK",
+      "target": "BR1.2, BR3.1"
+    },
+    {
+      "id": "AC6.3.3",
+      "status": "OK",
+      "target": "BR2.1, BR3.3"
+    },
+    {
+      "id": "AC6.3.4",
+      "status": "OK",
+      "target": "BR2.2"
+    },
+    {
+      "id": "AC6.3.5",
+      "status": "N/A",
+      "target": "初版では対象外（保存の形式を初めて変える版で確かめる。stories.md の注記）"
+    },
+    {
+      "id": "AC6.4.1",
+      "status": "OK",
+      "target": "BR4.1"
+    },
+    {
+      "id": "AC6.4.2",
+      "status": "OK",
+      "target": "BR4.2"
+    },
+    {
+      "id": "AC6.4.3",
+      "status": "OK",
+      "target": "BR4.2, BR1.4"
+    },
+    {
+      "id": "AC6.5.1",
+      "status": "OK",
+      "target": "BR1.3"
+    },
+    {
+      "id": "AC6.5.2",
+      "status": "OK",
+      "target": "BR1.3, BR1.1"
+    },
+    {
+      "id": "AC6.5.3",
+      "status": "OK",
+      "target": "BR1.4"
+    }
+  ],
+  "reverse": [
+    {
+      "id": "BR2.3",
+      "status": "N/A",
+      "target": "U1 の BR4.4（新しい版の読み取り専用、FR7.4）の画面の扱い。contract-summary の新しい版の決まりから来ている"
+    },
+    {
+      "id": "BR1.6",
+      "status": "N/A",
+      "target": "U4 の決まりへの参照（U4 の rules.md）。U3 の決まりではない"
+    },
+    {
+      "id": "BR4.3",
+      "status": "N/A",
+      "target": "U1 の決まりへの参照（U1 の rules.md）。U3 の決まりではない"
+    },
+    {
+      "id": "BR4.4",
+      "status": "N/A",
+      "target": "U1 の決まりへの参照（U1 の rules.md）。U3 の決まりではない"
+    },
+    {
+      "id": "BR4.5",
+      "status": "N/A",
+      "target": "U1 の決まりへの参照（U1 の rules.md）。U3 の決まりではない"
+    }
+  ]
+}

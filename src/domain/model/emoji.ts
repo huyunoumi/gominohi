@@ -1,0 +1,36 @@
+// 絵文字の記号 → 表示する文字（30個、すべて Unicode 11.0 まで。NFR1.3）。
+// 見た目は端末の文字の形に任せ、外部の文字の形（フォント）は読み込まない。素材は持たない。
+import type { EmojiIconCode } from './types';
+
+export const EMOJI_CHARS: Record<EmojiIconCode, string> = {
+  'emoji-fire': '🔥',
+  'emoji-wastebasket': '🗑️',
+  'emoji-recycle': '♻️',
+  'emoji-newspaper': '📰',
+  'emoji-lotion-bottle': '🧴',
+  'emoji-canned-food': '🥫',
+  'emoji-bottle': '🍾',
+  'emoji-package': '📦',
+  'emoji-battery': '🔋',
+  'emoji-bulb': '💡',
+  'emoji-tshirt': '👕',
+  'emoji-herb': '🌿',
+  'emoji-warning': '⚠️',
+  'emoji-broom': '🧹',
+  'emoji-oil-drum': '🛢️',
+  'emoji-seedling': '🌱',
+  'emoji-cup': '🥤',
+  'emoji-sake': '🍶',
+  'emoji-toilet-paper': '🧻',
+  'emoji-sponge': '🧽',
+  'emoji-basket': '🧺',
+  'emoji-sneaker': '👟',
+  'emoji-teddy-bear': '🧸',
+  'emoji-tv': '📺',
+  'emoji-laptop': '💻',
+  'emoji-phone': '📱',
+  'emoji-couch': '🛋️',
+  'emoji-bed': '🛏️',
+  'emoji-pan': '🍳',
+  'emoji-tree': '🌳',
+};

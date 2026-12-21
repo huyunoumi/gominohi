@@ -1,0 +1,13 @@
+# 作ったもの・部品・AI-DLC の記録は整形の対象外
+dist/
+coverage/
+playwright-report/
+test-results/
+node_modules/
+package-lock.json
+aidlc/
+.claude/
+# もとからあるファイル（この作業では変えない）
+README.md
+LICENSE
+.mcp.json
