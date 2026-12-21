@@ -25,3 +25,12 @@ aidlc/spaces/*/intents/*/.aidlc-*
 aidlc/diagnostics/
 .claude/settings.local.json
 # END AI-DLC:gitignore
+
+# アプリの部品とビルド・テストの結果（コミットしない）
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.vercel/
+

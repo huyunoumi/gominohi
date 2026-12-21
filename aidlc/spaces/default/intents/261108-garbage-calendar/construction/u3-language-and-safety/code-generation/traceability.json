@@ -1,0 +1,326 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-language-and-safety",
+  "upstream_ids": [
+    "AC1.2.1",
+    "AC1.2.2",
+    "AC1.2.3",
+    "AC1.2.4",
+    "AC1.3.1",
+    "AC1.3.2",
+    "AC1.3.3",
+    "AC6.2.1",
+    "AC6.2.2",
+    "AC6.3.1",
+    "AC6.3.2",
+    "AC6.3.3",
+    "AC6.3.4",
+    "AC6.3.5",
+    "AC6.4.1",
+    "AC6.4.2",
+    "AC6.4.3",
+    "AC6.5.1",
+    "AC6.5.2",
+    "AC6.5.3",
+    "NFR1.5",
+    "NFR2.4",
+    "NFR3.11",
+    "NFR3.12",
+    "NFR3.3",
+    "NFR4.10",
+    "NFR4.11",
+    "NFR7.11",
+    "NFR7.12",
+    "NFR7.13",
+    "NFR5.10",
+    "NFR5.11",
+    "NFR7.14",
+    "NFR5.1",
+    "NFR6.7",
+    "NFR7.15",
+    "BR1.1",
+    "BR1.2",
+    "BR4.3",
+    "BR3.1",
+    "BR1.3",
+    "BR3.4",
+    "BR1.4",
+    "BR2.1",
+    "BR2.2",
+    "BR3.3",
+    "BR2.3",
+    "BR4.4",
+    "BR3.2",
+    "BR4.2",
+    "BR4.5",
+    "BR4.1",
+    "BR1.6"
+  ],
+  "coverage": [
+    {
+      "id": "AC1.2.1",
+      "status": "OK",
+      "target": "src/ui/NoticeList.tsx"
+    },
+    {
+      "id": "AC1.2.2",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "AC1.2.3",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "AC1.2.4",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "AC1.3.1",
+      "status": "OK",
+      "target": "src/i18n/detectLanguage.ts"
+    },
+    {
+      "id": "AC1.3.2",
+      "status": "OK",
+      "target": "src/i18n/messages.ts"
+    },
+    {
+      "id": "AC1.3.3",
+      "status": "OK",
+      "target": "src/i18n/Localization.ts"
+    },
+    {
+      "id": "AC6.2.1",
+      "status": "OK",
+      "target": "src/ui/NoticeCard.tsx"
+    },
+    {
+      "id": "AC6.2.2",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "AC6.3.1",
+      "status": "OK",
+      "target": "src/storage/SettingsStorage.ts"
+    },
+    {
+      "id": "AC6.3.2",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "AC6.3.3",
+      "status": "OK",
+      "target": "src/storage/SettingsStorage.ts"
+    },
+    {
+      "id": "AC6.3.4",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "AC6.4.1",
+      "status": "OK",
+      "target": "src/ui/ResetButton.tsx"
+    },
+    {
+      "id": "AC6.4.2",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "AC6.4.3",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "AC6.5.1",
+      "status": "OK",
+      "target": "src/ui/LanguageSwitch.tsx"
+    },
+    {
+      "id": "AC6.5.2",
+      "status": "OK",
+      "target": "src/i18n/Localization.ts"
+    },
+    {
+      "id": "AC6.5.3",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "NFR1.5",
+      "status": "OK",
+      "target": "src/i18n/detectLanguage.ts"
+    },
+    {
+      "id": "NFR2.4",
+      "status": "OK",
+      "target": "src/styles/app.css"
+    },
+    {
+      "id": "NFR3.11",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "NFR3.12",
+      "status": "OK",
+      "target": "package.json"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "NFR4.10",
+      "status": "OK",
+      "target": "src/ui/NoticeCard.tsx"
+    },
+    {
+      "id": "NFR4.11",
+      "status": "OK",
+      "target": "src/ui/LanguageSwitch.tsx"
+    },
+    {
+      "id": "NFR7.11",
+      "status": "OK",
+      "target": "src/storage/SettingsStorage.ts"
+    },
+    {
+      "id": "NFR7.12",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "NFR7.13",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "NFR5.10",
+      "status": "OK",
+      "target": "src/i18n/Localization.ts"
+    },
+    {
+      "id": "NFR5.11",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.test.tsx"
+    },
+    {
+      "id": "NFR7.14",
+      "status": "OK",
+      "target": "src/ui/ResetButton.tsx"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "e2e/u3-language-and-safety.spec.ts"
+    },
+    {
+      "id": "NFR6.7",
+      "status": "OK",
+      "target": "src/ui/NoticeCard.tsx"
+    },
+    {
+      "id": "NFR7.15",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "BR1.1",
+      "status": "OK",
+      "target": "src/i18n/detectLanguage.ts"
+    },
+    {
+      "id": "BR1.2",
+      "status": "OK",
+      "target": "src/i18n/Localization.ts"
+    },
+    {
+      "id": "BR4.3",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "BR3.1",
+      "status": "OK",
+      "target": "src/ui/NoticeList.tsx"
+    },
+    {
+      "id": "BR1.3",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "BR3.4",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "BR1.4",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "BR2.1",
+      "status": "OK",
+      "target": "src/storage/SettingsStorage.ts"
+    },
+    {
+      "id": "BR2.2",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "BR3.3",
+      "status": "OK",
+      "target": "src/ui/NoticeCard.tsx"
+    },
+    {
+      "id": "BR2.3",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "BR4.4",
+      "status": "OK",
+      "target": "src/storage/SettingsStorage.ts"
+    },
+    {
+      "id": "BR3.2",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "BR4.2",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "BR4.5",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "BR4.1",
+      "status": "OK",
+      "target": "src/ui/ResetButton.tsx"
+    },
+    {
+      "id": "BR1.6",
+      "status": "OK",
+      "target": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "id": "AC6.3.5",
+      "status": "N/A",
+      "target": "src/storage/SettingsStorage.ts"
+    }
+  ]
+}

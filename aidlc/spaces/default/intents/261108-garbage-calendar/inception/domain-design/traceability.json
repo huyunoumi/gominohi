@@ -1,0 +1,145 @@
+{
+  "stage": "domain-design",
+  "upstream_ids": [
+    "US1.1",
+    "US1.2",
+    "US1.3",
+    "US2.1",
+    "US2.2",
+    "US2.3",
+    "US2.4",
+    "US2.5",
+    "US3.1",
+    "US3.2",
+    "US4.1",
+    "US4.2",
+    "US4.3",
+    "US5.1",
+    "US5.2",
+    "US5.3",
+    "US5.4",
+    "US6.1",
+    "US6.2",
+    "US6.3",
+    "US6.4",
+    "US6.5",
+    "US6.6"
+  ],
+  "coverage": [
+    {
+      "id": "US1.1",
+      "status": "OK",
+      "target": "GarbageCatalog, WeeklyArrangement, CalendarScreen"
+    },
+    {
+      "id": "US1.2",
+      "status": "OK",
+      "target": "CalendarScreen"
+    },
+    {
+      "id": "US1.3",
+      "status": "OK",
+      "target": "Localization, GarbageCatalog"
+    },
+    {
+      "id": "US2.1",
+      "status": "OK",
+      "target": "TypeEditor, GarbageCatalog"
+    },
+    {
+      "id": "US2.2",
+      "status": "OK",
+      "target": "TypeEditor, GarbageCatalog"
+    },
+    {
+      "id": "US2.3",
+      "status": "OK",
+      "target": "TypeEditor, GarbageCatalog"
+    },
+    {
+      "id": "US2.4",
+      "status": "OK",
+      "target": "CalendarScreen, TypeEditor, GarbageCatalog"
+    },
+    {
+      "id": "US2.5",
+      "status": "OK",
+      "target": "TypeEditor, GarbageCatalog"
+    },
+    {
+      "id": "US3.1",
+      "status": "OK",
+      "target": "TypeEditor, GarbageCatalog, WeeklyArrangement"
+    },
+    {
+      "id": "US3.2",
+      "status": "OK",
+      "target": "TypeEditor, GarbageCatalog, WeeklyArrangement"
+    },
+    {
+      "id": "US4.1",
+      "status": "OK",
+      "target": "WeeklyArrangement, Localization"
+    },
+    {
+      "id": "US4.2",
+      "status": "OK",
+      "target": "CalendarScreen, TypeEditor"
+    },
+    {
+      "id": "US4.3",
+      "status": "OK",
+      "target": "CalendarScreen, PrintSheet"
+    },
+    {
+      "id": "US5.1",
+      "status": "OK",
+      "target": "PrintSheet, WeeklyArrangement"
+    },
+    {
+      "id": "US5.2",
+      "status": "OK",
+      "target": "PrintSheet, Localization"
+    },
+    {
+      "id": "US5.3",
+      "status": "OK",
+      "target": "PrintSheet"
+    },
+    {
+      "id": "US5.4",
+      "status": "OK",
+      "target": "PrintSheet"
+    },
+    {
+      "id": "US6.1",
+      "status": "OK",
+      "target": "SettingsStorage, GarbageCatalog"
+    },
+    {
+      "id": "US6.2",
+      "status": "OK",
+      "target": "SettingsStorage, CalendarScreen"
+    },
+    {
+      "id": "US6.3",
+      "status": "OK",
+      "target": "SettingsStorage, GarbageCatalog, CalendarScreen"
+    },
+    {
+      "id": "US6.4",
+      "status": "OK",
+      "target": "CalendarScreen, GarbageCatalog, PrintSheet"
+    },
+    {
+      "id": "US6.5",
+      "status": "OK",
+      "target": "Localization, SettingsStorage"
+    },
+    {
+      "id": "US6.6",
+      "status": "OK",
+      "target": "SettingsStorage, PrintSheet, CalendarScreen"
+    }
+  ]
+}

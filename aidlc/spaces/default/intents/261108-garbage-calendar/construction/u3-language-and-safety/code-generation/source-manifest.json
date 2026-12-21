@@ -1,0 +1,91 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-language-and-safety",
+  "version": 1,
+  "writes": [
+    {
+      "path": "e2e/u3-language-and-safety.spec.ts"
+    },
+    {
+      "path": "package.json"
+    },
+    {
+      "path": "playwright.config.ts"
+    },
+    {
+      "path": "src/domain/model/colors.test.ts"
+    },
+    {
+      "path": "src/domain/model/colors.ts"
+    },
+    {
+      "path": "src/i18n/Localization.test.ts"
+    },
+    {
+      "path": "src/i18n/Localization.ts"
+    },
+    {
+      "path": "src/i18n/detectLanguage.test.ts"
+    },
+    {
+      "path": "src/i18n/detectLanguage.ts"
+    },
+    {
+      "path": "src/i18n/messages.test.ts"
+    },
+    {
+      "path": "src/i18n/messages.ts"
+    },
+    {
+      "path": "src/storage/SettingsStorage.test.ts"
+    },
+    {
+      "path": "src/storage/SettingsStorage.ts"
+    },
+    {
+      "path": "src/styles/app.css"
+    },
+    {
+      "path": "src/test-setup.ts"
+    },
+    {
+      "path": "src/ui/CalendarScreen.test.tsx"
+    },
+    {
+      "path": "src/ui/CalendarScreen.tsx"
+    },
+    {
+      "path": "src/ui/LanguageSwitch.test.tsx"
+    },
+    {
+      "path": "src/ui/LanguageSwitch.tsx"
+    },
+    {
+      "path": "src/ui/NoticeCard.test.tsx"
+    },
+    {
+      "path": "src/ui/NoticeCard.tsx"
+    },
+    {
+      "path": "src/ui/NoticeList.test.tsx"
+    },
+    {
+      "path": "src/ui/NoticeList.tsx"
+    },
+    {
+      "path": "src/ui/ResetButton.tsx"
+    },
+    {
+      "path": "src/ui/SavedToast.test.tsx"
+    },
+    {
+      "path": "src/ui/__fixtures__/screen.tsx"
+    },
+    {
+      "path": "src/ui/browserLanguages.test.ts"
+    },
+    {
+      "path": "src/ui/browserLanguages.ts"
+    }
+  ]
+}

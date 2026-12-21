@@ -1,0 +1,63 @@
+# 公開後の確認（cicd-pipeline.md「公開後の確認」、monitoring-design.md）。
+# ① Vercel が本番に公開したときの合図（deployment_status。環境が Production で状態が success のときだけ）
+# ② 手で動かす（workflow_dispatch。戻したあとの確かめ。入力 expected_sha）
+# 秘密の値は使わない。本番のアドレスはリポジトリの変数 PRODUCTION_URL（秘密ではない値）から読む。
+name: Post-deploy check
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: 本番にあるはずの版のコミット（Vercel のデプロイの一覧に出ているもの）
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: post-deploy-check
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      EXPECTED_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_sha || github.event.deployment.sha }}
+      PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+    steps:
+      # 比べる版のコミットを取り出し、その版の vercel.json の CSP と比べる（最新の main とは比べない）
+      - name: Checkout the deployed version
+        uses: actions/checkout@v4.2.2
+        with:
+          ref: ${{ env.EXPECTED_SHA }}
+          persist-credentials: false
+      - name: Setup Node (.nvmrc)
+        uses: actions/setup-node@v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Check the production page
+        run: node scripts/post-deploy-check.mjs
+
+      # 失敗したら、本人に割り当てた課題を作る（GitHub の既定の通知でメールが届く）
+      - name: Open an issue for the owner
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh issue create \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "本番の公開後の確認が失敗しました（$EXPECTED_SHA）" \
+            --assignee "$OWNER" \
+            --body "本番の公開後の確認が失敗しました。
+
+          - 比べた版：$EXPECTED_SHA
+          - 記録：$RUN_URL
+
+          docs/deployment.md の「戻し方」に従って、Vercel で直前の版を本番に戻してください。"

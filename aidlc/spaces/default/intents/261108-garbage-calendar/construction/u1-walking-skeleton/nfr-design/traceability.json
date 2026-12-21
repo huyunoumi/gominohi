@@ -1,0 +1,33 @@
+{
+  "stage": "nfr-design",
+  "unit": "u1-walking-skeleton",
+  "upstream_ids": ["NFR1.1", "NFR1.2", "NFR2.1", "NFR3.1", "NFR3.2", "NFR3.3", "NFR3.4", "NFR4.1", "NFR4.2", "NFR4.3", "NFR5.1", "NFR5.2", "NFR6.1", "NFR6.2", "NFR6.3", "NFR6.4", "NFR7.1", "NFR7.2", "NFR5.3", "NFR5.4", "NFR7.3", "NFR8.1", "NFR9.1", "NFR9.2", "NFR9.3", "NFR10.1"],
+  "coverage": [
+    { "id": "NFR1.1", "status": "OK", "target": "performance-design: 共通に動く書き方だけを使う。通しのテストを Chromium・WebKit で動かす" },
+    { "id": "NFR1.2", "status": "OK", "target": "performance-design: 印刷はブラウザの印刷機能を呼ぶだけ" },
+    { "id": "NFR2.1", "status": "OK", "target": "performance-design: 幅 768px のメディアクエリだけで並びを切り替え、文字は折り返す" },
+    { "id": "NFR3.1", "status": "OK", "target": "performance-design: 静的なファイルを配信網から配り、外部の読み込みなし、ハッシュ付きの名前で長く残す" },
+    { "id": "NFR3.2", "status": "OK", "target": "performance-design: ハッシュ付きのファイルをブラウザに長く残す" },
+    { "id": "NFR3.3", "status": "OK", "target": "performance-design: 依存部品は React だけ。CI でビルド後の大きさを測り 200KB で失敗" },
+    { "id": "NFR3.4", "status": "OK", "target": "performance-design: 通信を待たず、書き込みは1回、並びは変更時だけ作り直す" },
+    { "id": "NFR4.1", "status": "OK", "target": "performance-design: 色の値を1か所の表にまとめ、テストで明るさの差を計算" },
+    { "id": "NFR4.2", "status": "OK", "target": "performance-design: 見出しと領域を決まった部品の構成で作る" },
+    { "id": "NFR4.3", "status": "OK", "target": "performance-design: 一覧表は同じページの中、@media print と @page A4 landscape、pt で縮めない" },
+    { "id": "NFR5.1", "status": "OK", "target": "security-design 1: 通信に使う書き方（fetch・XMLHttpRequest・sendBeacon・WebSocket など）を静的チェックで禁止、固定の CSP、通しのテストで通信0件" },
+    { "id": "NFR5.2", "status": "OK", "target": "security-design 1: 計測の部品を入れない" },
+    { "id": "NFR5.3", "status": "OK", "target": "security-design 1: 入力欄は曜日のボタンだけ" },
+    { "id": "NFR5.4", "status": "OK", "target": "security-design 1: Tabler Icons を取り込み出どころを記録、端末の文字を使う" },
+    { "id": "NFR6.1", "status": "OK", "target": "security-design 2: 文字として差し込む書き方だけ、HTML として差し込む書き方を静的チェックで禁止" },
+    { "id": "NFR6.2", "status": "OK", "target": "security-design 1・2: プレビューと本番に同じ固定 CSP（vercel.json の1か所）、CI でも同じ headers で配る" },
+    { "id": "NFR6.3", "status": "OK", "target": "security-design 4: 秘密の値を使わない、本番のアドレスはビルド時の公開の設定値、secret scanning" },
+    { "id": "NFR6.4", "status": "OK", "target": "security-design 4: 弱点の通知、CI で本番の依存部品を検査し深刻度「高」以上で失敗" },
+    { "id": "NFR7.1", "status": "OK", "target": "security-design 3・logical-components: SettingsStorage が結果で返し初期値で開く" },
+    { "id": "NFR7.2", "status": "OK", "target": "security-design 3: 不具合の受け皿と error・unhandledrejection の受け口、記録は決まった項目だけ（例外の文は出さない）" },
+    { "id": "NFR7.3", "status": "OK", "target": "logical-components: 保存領域へのつなぎを差し替えて書き込みの失敗を起こし、画面の中を保つ" },
+    { "id": "NFR8.1", "status": "OK", "target": "logical-components 自動チェックと公開の作り: GitHub Actions と Vercel の無料プランだけ、計測・有料機能・独自ドメインなし" },
+    { "id": "NFR9.1", "status": "OK", "target": "logical-components 自動チェックと公開の作り: カバレッジの対象を決まり・保存の層に限り 80% を下限に CI で失敗" },
+    { "id": "NFR9.2", "status": "OK", "target": "logical-components 自動チェックと公開の作り: 同じ headers を付けて配ったページで Playwright を Chromium・WebKit で動かす" },
+    { "id": "NFR9.3", "status": "OK", "target": "logical-components 自動チェックと公開の作り: 層ごとに失敗するテスト → 作る → 整理" },
+    { "id": "NFR10.1", "status": "OK", "target": "logical-components 自動チェックと公開の作り: デプロイの状態の通知で動く確認（応答・見出し・CSP の値）" }
+  ]
+}

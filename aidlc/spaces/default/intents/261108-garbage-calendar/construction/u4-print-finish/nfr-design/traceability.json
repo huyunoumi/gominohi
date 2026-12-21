@@ -1,0 +1,176 @@
+{
+  "stage": "nfr-design",
+  "unit": "u4-print-finish",
+  "upstream_ids": [
+    "NFR1.1",
+    "NFR4.3",
+    "NFR1.3",
+    "NFR4.7",
+    "NFR1.4",
+    "NFR1.2",
+    "NFR2.3",
+    "NFR2.1",
+    "NFR3.8",
+    "NFR3.9",
+    "NFR3.10",
+    "NFR3.3",
+    "NFR4.8",
+    "NFR4.9",
+    "NFR4.1",
+    "NFR6.6",
+    "NFR5.7",
+    "NFR7.8",
+    "NFR7.9",
+    "NFR7.10",
+    "NFR5.8",
+    "NFR5.1",
+    "NFR5.9",
+    "NFR8.3",
+    "NFR9.7",
+    "NFR9.8",
+    "NFR9.9",
+    "NFR10.3"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "performance-design 6: U1 の作りのまま、通しのテストを Chromium・WebKit で動かす"
+    },
+    {
+      "id": "NFR4.3",
+      "status": "OK",
+      "target": "performance-design 6: 上限のデータと30文字のタイトルで、10pt 以上・1ページを測る"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "logical-components 共有するもの: 絵文字は U2 の表のまま。印刷の絵文字は 11pt で出す（performance-design 6）"
+    },
+    {
+      "id": "NFR4.7",
+      "status": "OK",
+      "target": "performance-design 6: 印刷の絵文字は 11pt、文字は縮めない"
+    },
+    {
+      "id": "NFR1.4",
+      "status": "OK",
+      "target": "performance-design 6: Chromium の page.pdf で1ページ、WebKit は一覧表の高さ190mm以下、手順書に Firefox・Edge・iPhone・Android"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "performance-design 6: NFR1.4 で具体化した印刷の確かめ（自動と手順書）に含める"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "OK",
+      "target": "performance-design 5: 印刷の操作の領域を縦並び・幅100%、案内は767.98px以下だけ見せる"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "performance-design 5: U1 の幅のテストを 320px のタイトル欄・印刷ボタンまで広げる"
+    },
+    {
+      "id": "NFR3.8",
+      "status": "OK",
+      "target": "performance-design 2: 入力は TitleInput の状態だけを変え、PrintPanel の時計1つで0.5秒後に1回だけ保存。偽の時計のテスト"
+    },
+    {
+      "id": "NFR3.9",
+      "status": "OK",
+      "target": "performance-design 3: 押した操作の中で時計を止める→保存→flushSync→window.print を同期で行う"
+    },
+    {
+      "id": "NFR3.10",
+      "status": "OK",
+      "target": "performance-design 4: 新しい依存部品なし。足すのは部品2つ・決まりのファイル2つ・文言4つ"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "performance-design 4: U1 の CI の大きさの確かめ（200KB 以下）をそのまま使う"
+    },
+    {
+      "id": "NFR4.8",
+      "status": "OK",
+      "target": "performance-design 6: 印刷の色の丸に 0.5pt #555 の枠線、計算後の文字の大きさと枠線を通しのテストで読む"
+    },
+    {
+      "id": "NFR4.9",
+      "status": "OK",
+      "target": "performance-design 7: label for と aria-describedby で文字数を結び付け、画面の部品のテストで確かめる"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "performance-design 7: 文字数は U1 の本文の色（4.5:1 以上）を使う"
+    },
+    {
+      "id": "NFR6.6",
+      "status": "OK",
+      "target": "security-design 2: React の文字の差し込みだけで出す。img・b が作られず、dialog と CSP の違反が0件"
+    },
+    {
+      "id": "NFR5.7",
+      "status": "OK",
+      "target": "security-design 1: 入力欄はタイトルの1つだけ、autocomplete=off、name なし、例の文字は個人の情報を促さない"
+    },
+    {
+      "id": "NFR7.8",
+      "status": "OK",
+      "target": "security-design 3: checkTitle が型→UTF-16 1000→整え→30文字の順に確かめ、タイトルの区分だけを空で開く。1MB は 50ms 以内"
+    },
+    {
+      "id": "NFR7.9",
+      "status": "OK",
+      "target": "security-design 4: 失敗では pendingSave を残して次のきっかけで保存し直し、印刷は結果を見ずに進む"
+    },
+    {
+      "id": "NFR7.10",
+      "status": "OK",
+      "target": "security-design 5: clearTitle で revision を上げ、PrintPanel が revision の変化で時計を止めて置き換える"
+    },
+    {
+      "id": "NFR5.8",
+      "status": "OK",
+      "target": "security-design 1: タイトル→開き直す→印刷の流れで、外への通信0件を通しのテストで確かめる"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "security-design 1: U1 の通信の記録を U4 の通しのテストにも付ける"
+    },
+    {
+      "id": "NFR5.9",
+      "status": "OK",
+      "target": "security-design 6: 記録は logProblem の決まった項目だけ。console.warn・error を見張り、目印の文字が出ないことを確かめる"
+    },
+    {
+      "id": "NFR8.3",
+      "status": "OK",
+      "target": "performance-design 4: 新しい依存部品・有料のものを足さない（flushSync は今の react-dom）"
+    },
+    {
+      "id": "NFR9.7",
+      "status": "OK",
+      "target": "performance-design 1: タイトルの処理を src/domain/printTitle.ts・PrintSheetModel.ts に置き、カバレッジ対象に入れる"
+    },
+    {
+      "id": "NFR9.8",
+      "status": "OK",
+      "target": "logical-components 層の表「通し」: e2e/u4-print-finish.spec.ts を作り test:e2e に足す（Chromium・WebKit）"
+    },
+    {
+      "id": "NFR9.9",
+      "status": "OK",
+      "target": "logical-components 層の表: 各層の「テスト」の列の順に、先に失敗するテストを書いてから作る（code-generation の手順で守る）"
+    },
+    {
+      "id": "NFR10.3",
+      "status": "OK",
+      "target": "security-design 冒頭: CSP（vercel.json）を変えない。U1 の公開後の確認をそのまま使う"
+    }
+  ]
+}

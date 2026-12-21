@@ -1,0 +1,92 @@
+{
+  "stage": "functional-design",
+  "unit": "u4-print-finish",
+  "upstream_ids": [
+    "AC5.1.1",
+    "AC5.1.2",
+    "AC5.1.3",
+    "AC5.1.4",
+    "AC5.1.5",
+    "AC5.2.1",
+    "AC5.2.2",
+    "AC5.2.3",
+    "AC5.2.4",
+    "AC5.3.1",
+    "AC5.4.1",
+    "AC5.4.2"
+  ],
+  "coverage": [
+    {
+      "id": "AC5.1.1",
+      "status": "OK",
+      "target": "BR2.5"
+    },
+    {
+      "id": "AC5.1.2",
+      "status": "OK",
+      "target": "BR2.1"
+    },
+    {
+      "id": "AC5.1.3",
+      "status": "OK",
+      "target": "BR2.2"
+    },
+    {
+      "id": "AC5.1.4",
+      "status": "OK",
+      "target": "BR2.3"
+    },
+    {
+      "id": "AC5.1.5",
+      "status": "OK",
+      "target": "BR2.5"
+    },
+    {
+      "id": "AC5.2.1",
+      "status": "OK",
+      "target": "BR1.1, BR1.3, BR1.6, BR2.5"
+    },
+    {
+      "id": "AC5.2.2",
+      "status": "OK",
+      "target": "BR1.2"
+    },
+    {
+      "id": "AC5.2.3",
+      "status": "OK",
+      "target": "BR1.1"
+    },
+    {
+      "id": "AC5.2.4",
+      "status": "OK",
+      "target": "BR1.3, BR1.6"
+    },
+    {
+      "id": "AC5.3.1",
+      "status": "OK",
+      "target": "BR2.4"
+    },
+    {
+      "id": "AC5.4.1",
+      "status": "OK",
+      "target": "BR2.6, BR2.7"
+    },
+    {
+      "id": "AC5.4.2",
+      "status": "OK",
+      "target": "BR2.7"
+    }
+  ],
+  "reverse": [
+    {
+      "id": "BR1.4",
+      "status": "N/A",
+      "target": "NFR6 の安全性の決まり（受け入れ基準でなく要件から）"
+    },
+    {
+      "id": "BR1.5",
+      "status": "N/A",
+      "target": "U3 の US6.4 から呼ばれる窓口（C4）"
+    }
+  ]
+}

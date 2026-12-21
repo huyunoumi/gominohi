@@ -1,0 +1,32 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u1-walking-skeleton",
+  "upstream_ids": ["NFR3.1", "NFR3.2", "NFR3.3", "NFR3.4", "NFR2.1", "NFR4.3", "NFR1.1", "NFR1.2", "NFR4.1", "NFR4.2", "NFR5.1", "NFR5.4", "NFR6.2", "NFR10.1", "NFR6.1", "NFR7.1", "NFR7.3", "NFR6.3", "NFR6.4", "NFR7.2", "NFR8.1", "NFR9.1", "NFR9.3", "NFR9.2", "NFR5.2"],
+  "coverage": [
+    { "id": "NFR3.1", "status": "OK", "target": "infrastructure-specification: Vercel の配信網から静的なファイルを配る、外部の読み込み0件" },
+    { "id": "NFR3.2", "status": "OK", "target": "infrastructure-specification: vercel.json の Cache-Control（/assets/* は長く immutable、HTML は都度確かめる）" },
+    { "id": "NFR3.3", "status": "OK", "target": "cicd-pipeline 段階7: dist の圧縮後の合計 200KB を超えたら失敗" },
+    { "id": "NFR3.4", "status": "N/A", "target": "ページの中の処理だけで決まり、公開の仕組みは関わらない（performance-design.md）" },
+    { "id": "NFR2.1", "status": "OK", "target": "cicd-pipeline 段階9: 通しのテストで幅を確かめる（作りは CSS のメディアクエリ）" },
+    { "id": "NFR4.3", "status": "OK", "target": "cicd-pipeline 段階9: 通しのテストで印刷の見た目を確かめる" },
+    { "id": "NFR1.1", "status": "OK", "target": "cicd-pipeline 段階9: Playwright を Chromium と WebKit で動かす。実機の確認はプレビューで本人が行う" },
+    { "id": "NFR1.2", "status": "OK", "target": "cicd-pipeline 段階9: 印刷の見た目を通しのテストで確かめる" },
+    { "id": "NFR4.1", "status": "OK", "target": "cicd-pipeline 段階5: 色の表を読んで明るさの差を計算するテスト" },
+    { "id": "NFR4.2", "status": "OK", "target": "cicd-pipeline 段階5: 画面の部品のテストで見出しと領域を確かめる" },
+    { "id": "NFR5.1", "status": "OK", "target": "infrastructure-specification: vercel.json の CSP（connect-src 'self'）、Vercel の計測を有効にしない。cicd-pipeline 段階3・9: 通信の書き方の禁止と外への通信0件" },
+    { "id": "NFR5.4", "status": "OK", "target": "infrastructure-specification: CSP の font-src・img-src を 'self'（と data:）に限り、外部の素材を読ませない" },
+    { "id": "NFR6.2", "status": "OK", "target": "infrastructure-specification: vercel.json の headers の1か所に固定の CSP。cicd-pipeline: 通しのテストと公開後の確認で同じ値を確かめる" },
+    { "id": "NFR10.1", "status": "OK", "target": "cicd-pipeline 公開後の確認: deployment_status（Production かつ success）と workflow_dispatch（expected_sha）で、PRODUCTION_URL のページの版のコミットが合うまで待ち、応答・見出し・その版の CSP を確かめる。失敗は本人に割り当てた課題で知らせる。monitoring-design の Alerts" },
+    { "id": "NFR6.1", "status": "OK", "target": "cicd-pipeline 段階3: ESLint で dangerouslySetInnerHTML を禁止" },
+    { "id": "NFR7.1", "status": "OK", "target": "cicd-pipeline 段階5: 保存の層の異常系のテストとカバレッジ" },
+    { "id": "NFR7.3", "status": "OK", "target": "cicd-pipeline 段階5: 書き込みの失敗を起こすテスト" },
+    { "id": "NFR6.3", "status": "OK", "target": "cicd-pipeline 秘密の値の扱い: 秘密の値を使わない、pull_request だけで動かす、権限は読み取りだけ、secret scanning とプッシュ時の保護。infrastructure-specification: 本番のアドレスは公開の設定値" },
+    { "id": "NFR6.4", "status": "OK", "target": "cicd-pipeline 段階8: npm audit --omit=dev --audit-level=high。infrastructure-specification: Dependabot alerts・security updates・月1回の版の更新" },
+    { "id": "NFR7.2", "status": "OK", "target": "monitoring-design Logs & Tracing: 記録は決まった項目だけで、利用者のブラウザの中にだけ残る" },
+    { "id": "NFR8.1", "status": "OK", "target": "infrastructure-specification Deployment 費用: GitHub の公開リポジトリと Vercel Hobby だけ、計測・有料機能・独自ドメインなし" },
+    { "id": "NFR9.1", "status": "OK", "target": "cicd-pipeline 段階5: 決まりの層と保存の層の行カバレッジ 80% 未満で失敗" },
+    { "id": "NFR9.3", "status": "N/A", "target": "作る順番（失敗するテスト → 作る → 整理）の決まりで、公開の仕組みは関わらない（Code Generation の手順で守る）" },
+    { "id": "NFR9.2", "status": "OK", "target": "cicd-pipeline 段階9: vercel.json と同じ headers で配った dist に対して Playwright（Chromium・WebKit）" },
+    { "id": "NFR5.2", "status": "OK", "target": "infrastructure-specification: Vercel Analytics・Speed Insights・Web Analytics を有効にしない。monitoring-design: 利用者のブラウザで起きたことを集めない" }
+  ]
+}

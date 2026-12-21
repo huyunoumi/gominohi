@@ -1,0 +1,104 @@
+{
+  "stage": "nfr-design",
+  "unit": "u3-language-and-safety",
+  "upstream_ids": [
+    "NFR1.5",
+    "NFR2.4",
+    "NFR3.11",
+    "NFR3.12",
+    "NFR3.3",
+    "NFR4.10",
+    "NFR4.11",
+    "NFR7.11",
+    "NFR7.12",
+    "NFR7.13",
+    "NFR5.10",
+    "NFR5.11",
+    "NFR7.14",
+    "NFR5.1",
+    "NFR6.7",
+    "NFR7.15"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.5",
+      "status": "OK",
+      "target": "performance-design 1: detectLanguage と readBrowserLanguages、起動の順"
+    },
+    {
+      "id": "NFR2.4",
+      "status": "OK",
+      "target": "performance-design 3: 見出しの折り返し・カードの幅・44px"
+    },
+    {
+      "id": "NFR3.11",
+      "status": "OK",
+      "target": "performance-design 2: 同期の setLanguage と描き直し"
+    },
+    {
+      "id": "NFR3.12",
+      "status": "OK",
+      "target": "performance-design 5: 依存部品なし、npm run size"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "performance-design 5: 上限 200KB の確かめをそのまま使う"
+    },
+    {
+      "id": "NFR4.10",
+      "status": "OK",
+      "target": "performance-design 4: status・alert、同じ要素の出し直し、色"
+    },
+    {
+      "id": "NFR4.11",
+      "status": "OK",
+      "target": "performance-design 4: 見えないラベル、lang の切り替え"
+    },
+    {
+      "id": "NFR7.11",
+      "status": "OK",
+      "target": "security-design 1: 画面が自動で書かない、protected、書き込み回数のテスト"
+    },
+    {
+      "id": "NFR7.12",
+      "status": "OK",
+      "target": "security-design 2: readOnly と新しい版の警告"
+    },
+    {
+      "id": "NFR7.13",
+      "status": "OK",
+      "target": "security-design 3: loadSection が弾き、区分を null にしてブラウザの言語で決める"
+    },
+    {
+      "id": "NFR5.10",
+      "status": "OK",
+      "target": "security-design 3: ブラウザの言語は判定にだけ使う"
+    },
+    {
+      "id": "NFR5.11",
+      "status": "OK",
+      "target": "security-design 4: 記録は event・code・section・errorName だけ"
+    },
+    {
+      "id": "NFR7.14",
+      "status": "OK",
+      "target": "security-design 6: ConfirmDialog の onCancel だけ"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "security-design 3: 言語の切り替えの流れでも外への通信なし（U1 の通しのテストを広げる）"
+    },
+    {
+      "id": "NFR6.7",
+      "status": "OK",
+      "target": "security-design 5: 固定の文言だけ"
+    },
+    {
+      "id": "NFR7.15",
+      "status": "OK",
+      "target": "security-design 7: 例外を受け止めて警告"
+    }
+  ]
+}
