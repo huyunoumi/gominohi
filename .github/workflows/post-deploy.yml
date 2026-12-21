@@ -38,12 +38,12 @@ jobs:
     steps:
       # 比べる版のコミットを取り出し、その版の vercel.json の CSP と比べる（最新の main とは比べない）
       - name: Checkout the deployed version
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ env.EXPECTED_SHA }}
           persist-credentials: false
       - name: Setup Node (.nvmrc)
-        uses: actions/setup-node@v4.4.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .nvmrc
       - name: Check the production page
