@@ -8,6 +8,14 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
+    # ESLint の大きな版上げ（9 → 10）は、eslint-plugin-react などの部品が対応するまで止める。
+    # まとめて1つのプルリクエストに入ると、入れられずに CI の最初で失敗し、ほかの更新も取り込めなくなるため。
+    # 部品が対応したら、この ignore を外して版上げを手で行う。
+    ignore:
+      - dependency-name: eslint
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@eslint/js'
+        update-types: ['version-update:semver-major']
     groups:
       npm-dependencies:
         applies-to: version-updates

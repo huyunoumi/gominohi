@@ -1,11 +1,15 @@
 # 公開後の確認（cicd-pipeline.md「公開後の確認」、monitoring-design.md）。
-# ① Vercel が本番に公開したときの合図（deployment_status。環境が Production で状態が success のときだけ）
+# ① main に取り込まれたとき（push）。Vercel は GitHub の deployment を作らず、コミットに状態を付けるだけなので、
+#    deployment_status ではなく push をきっかけにする。Vercel の公開が終わるまでは、スクリプトが
+#    ページの版の印が取り込んだコミットになるまで待つ（30秒ごとに最大20回＝10分）。
+#    公開が失敗して版の印が変わらなければ、確認は失敗になり、本人に課題を作る。
 # ② 手で動かす（workflow_dispatch。戻したあとの確かめ。入力 expected_sha）
 # 秘密の値は使わない。本番のアドレスはリポジトリの変数 PRODUCTION_URL（秘密ではない値）から読む。
 name: Post-deploy check
 
 on:
-  deployment_status:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       expected_sha:
@@ -17,17 +21,19 @@ permissions:
   contents: read
   issues: write
 
+# 続けて取り込んだときは、古い版の確認を止める（本番は新しい版に替わるため、古い版を待っても一致しない）
+concurrency:
+  group: post-deploy
+  cancel-in-progress: true
+
 jobs:
   check:
     name: post-deploy-check
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.deployment_status.state == 'success' &&
-       github.event.deployment.environment == 'Production')
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
-      EXPECTED_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_sha || github.event.deployment.sha }}
+      EXPECTED_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_sha || github.sha }}
+      ATTEMPTS: '20'
       PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
     steps:
       # 比べる版のコミットを取り出し、その版の vercel.json の CSP と比べる（最新の main とは比べない）
