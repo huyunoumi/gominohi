@@ -28,14 +28,18 @@ function typesOn(weekdays: string[], count: number) {
   }));
 }
 
-test('流れ1：［＋］で追加 → 第2・4週で保存 → 印が付く → 開き直しても残る → 一覧表に出る → 削除で消える', async ({
+test('流れ1：「ゴミの種類を追加」で追加 → 金曜・第2・4週で保存 → 印が付く → 開き直しても残る → 一覧表に出る → 削除で消える', async ({
   page,
 }) => {
   await page.goto('/');
-  await column(page, 'fri').getByTestId('add-fri').click();
+  await page.getByTestId('add-type').click();
   const dialog = page.getByRole('dialog', { name: '種類を追加' });
   await expect(dialog.getByTestId('name-input')).toBeFocused();
+  for (const weekday of WEEKDAYS) {
+    await expect(dialog.getByTestId(`weekday-toggle-${weekday}`)).toHaveAttribute('aria-pressed', 'false');
+  }
   await dialog.getByTestId('name-input').fill('スプレー缶');
+  await dialog.getByTestId('weekday-toggle-fri').click();
   await dialog.getByTestId('icon-tab-emoji').click();
   await dialog.getByTestId('icon-emoji-warning').click();
   await dialog.getByTestId('color-ochre').click();
@@ -55,6 +59,7 @@ test('流れ1：［＋］で追加 → 第2・4週で保存 → 印が付く →
   await expect(column(page, 'fri').getByRole('button', { name: /スプレー缶/ })).toContainText('[第2・4週]');
   await page.emulateMedia({ media: 'print' });
   await expect(page.getByTestId('print-sheet')).toContainText('スプレー缶');
+  await expect(page.getByTestId('add-type')).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
 
   await column(page, 'fri')
@@ -63,21 +68,33 @@ test('流れ1：［＋］で追加 → 第2・4週で保存 → 印が付く →
   await page.getByTestId('editor-delete').click();
   await page.getByTestId('confirm-ok').click();
   await expect(column(page, 'fri').getByRole('button', { name: /スプレー缶/ })).toHaveCount(0);
-  await expect(page.getByTestId('add-fri')).toBeFocused();
+  await expect(page.getByTestId('add-type')).toBeFocused();
   await page.reload();
   await expect(column(page, 'fri').getByRole('button', { name: /スプレー缶/ })).toHaveCount(0);
 });
 
-test('流れ2：20種類なら［＋］が押せず知らせが出る。5種類の曜日の［＋］も押せない', async ({ page }) => {
+test('流れ2：20種類なら追加のボタンが押せず知らせが出る。5種類の曜日は、保存のときに案内が出る', async ({ page }) => {
   await seed(page, typesOn(['mon', 'tue', 'wed', 'thu'], 20));
   await expect(page.getByTestId('limit-notice')).toBeVisible();
-  for (const weekday of WEEKDAYS) await expect(page.getByTestId(`add-${weekday}`)).toBeDisabled();
+  await expect(page.getByTestId('add-type')).toBeDisabled();
+  await expect(page.getByTestId('add-type-reason')).toHaveText('種類は20までです');
 
   await seed(page, typesOn(['fri'], 5));
   await expect(page.getByTestId('limit-notice')).toHaveCount(0);
-  await expect(page.getByTestId('add-fri')).toBeDisabled();
-  await expect(column(page, 'fri')).toContainText('この曜日は5種類です');
-  await expect(page.getByTestId('add-sat')).toBeEnabled();
+  await expect(page.getByTestId('add-type')).toBeEnabled();
+  await page.getByTestId('add-type').click();
+  const dialog = page.getByRole('dialog', { name: '種類を追加' });
+  await dialog.getByTestId('name-input').fill('びん');
+  await dialog.getByTestId('weekday-toggle-fri').click();
+  await dialog.getByTestId('type-editor-save').click();
+  await expect(dialog.getByTestId('weekday-error')).toHaveText(/金曜日はすでに5種類あります/);
+  await expect(column(page, 'fri').getByRole('button', { name: /びん/ })).toHaveCount(0);
+
+  await dialog.getByTestId('weekday-toggle-fri').click();
+  await dialog.getByTestId('weekday-toggle-sat').click();
+  await dialog.getByTestId('type-editor-save').click();
+  await expect(dialog).toHaveCount(0);
+  await expect(column(page, 'sat').getByRole('button', { name: /びん/ })).toBeVisible();
 });
 
 test('流れ3：2つのタブで別々に保存して開き直すと、後に保存したほうが残り、壊れない', async ({ context }) => {
@@ -108,7 +125,7 @@ test('流れ4：320・375・1280px で編集画面が切れず、ボタンは 44
   for (const width of [320, 375, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/');
-    await page.getByTestId('add-mon').click();
+    await page.getByTestId('add-type').click();
     const dialog = page.getByRole('dialog', { name: '種類を追加' });
     await expect(dialog).toBeVisible();
     const box = await dialog.boundingBox();
@@ -125,7 +142,7 @@ test('流れ4：320・375・1280px で編集画面が切れず、ボタンは 44
   }
 
   // 後ろの画面は inert で押せない。キーボードだけで追加して保存する。
-  await page.getByTestId('add-sun').focus();
+  await page.getByTestId('add-type').focus();
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', { name: '種類を追加' });
   await expect(page.locator('#root')).toHaveAttribute('inert', '');
@@ -134,6 +151,9 @@ test('流れ4：320・375・1280px で編集画面が切れず、ボタンは 44
   await page.keyboard.press('Tab');
   await page.keyboard.press('ArrowRight');
   await expect(dialog.getByTestId('icon-burnable')).toHaveAttribute('aria-checked', 'true');
+  await dialog.getByTestId('weekday-toggle-sun').focus();
+  await page.keyboard.press('Space');
+  await expect(dialog.getByTestId('weekday-toggle-sun')).toHaveAttribute('aria-pressed', 'true');
   await dialog.getByTestId('type-editor-save').focus();
   await page.keyboard.press('Enter');
   await expect(dialog).toHaveCount(0);
@@ -155,8 +175,9 @@ test('流れ5：追加・編集・削除の間、自分のアドレス以外へ�
     });
   });
   await page.goto('/');
-  await page.getByTestId('add-thu').click();
+  await page.getByTestId('add-type').click();
   await page.getByTestId('name-input').fill('<img src=x onerror=alert(1)>');
+  await page.getByTestId('weekday-toggle-thu').click();
   await page.getByTestId('icon-tab-emoji').click();
   await page.getByTestId('icon-emoji-tree').click();
   await page.getByTestId('type-editor-save').click();

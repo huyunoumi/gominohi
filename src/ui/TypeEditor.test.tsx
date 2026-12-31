@@ -140,7 +140,7 @@ describe('TypeEditor（編集）', () => {
     expect(store.writes).toHaveLength(0);
   });
 
-  it('削除は確認してから行い、その曜日の［＋］を指す', async () => {
+  it('削除は確認してから行い、「ゴミの種類を追加」のボタンを指す（FR4.1）', async () => {
     const store = createMemoryStore();
     const { user } = renderScreen(store);
     await user.click(badgeIn('wed', 'plastic'));
@@ -149,8 +149,24 @@ describe('TypeEditor（編集）', () => {
     await user.click(screen.getByTestId('confirm-ok'));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(within(column('wed')).queryByTestId('type-badge-plastic')).toBeNull();
-    expect(screen.getByTestId('add-wed')).toHaveFocus();
+    expect(screen.getByTestId('add-type')).toHaveFocus();
     expect(savedTypes(store).some((t) => t.id === 'plastic')).toBe(false);
+  });
+
+  it('追加の画面は曜日がすべて外れた状態で開き、そのまま保存すると「曜日を選んでください」を出して保存しない（FR2.1・FR2.2）', async () => {
+    const store = createMemoryStore();
+    const { user } = renderScreen(store);
+    await user.click(screen.getByTestId('add-type'));
+    const dialog = screen.getByRole('dialog', { name: '種類を追加' });
+    for (const weekday of ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']) {
+      expect(within(dialog).getByTestId(`weekday-toggle-${weekday}`)).toHaveAttribute('aria-pressed', 'false');
+    }
+    await user.type(screen.getByTestId('name-input'), '燃えるゴミ2');
+    await user.click(screen.getByTestId('type-editor-save'));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByTestId('weekday-error')).toHaveTextContent('曜日を選んでください');
+    expect(screen.getByTestId('weekday-toggle-mon')).toHaveFocus();
+    expect(store.writes).toHaveLength(0);
   });
 
   it('外側を押しても閉じない', async () => {
@@ -164,19 +180,12 @@ describe('TypeEditor（編集）', () => {
 describe('TypeEditor（追加と二度押し）', () => {
   const messageFor = (failure: Extract<Result, { ok: false }>) => failure.code;
 
-  it('追加の見出しは「種類を追加」で、押した曜日が選ばれている', () => {
-    render(
-      <TypeEditor
-        mode="add"
-        weekday="fri"
-        language="ja"
-        onSave={() => ok()}
-        messageFor={messageFor}
-        onClose={vi.fn()}
-      />,
-    );
+  it('追加の見出しは「種類を追加」で、どの曜日も選ばれていない（FR2.1）', () => {
+    render(<TypeEditor mode="add" language="ja" onSave={() => ok()} messageFor={messageFor} onClose={vi.fn()} />);
     expect(screen.getByRole('dialog', { name: '種類を追加' })).toBeInTheDocument();
-    expect(screen.getByTestId('weekday-toggle-fri')).toHaveAttribute('aria-pressed', 'true');
+    for (const weekday of ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']) {
+      expect(screen.getByTestId(`weekday-toggle-${weekday}`)).toHaveAttribute('aria-pressed', 'false');
+    }
     expect(screen.queryByTestId('editor-delete')).toBeNull();
   });
 
@@ -185,7 +194,6 @@ describe('TypeEditor（追加と二度押し）', () => {
     render(
       <TypeEditor
         mode="add"
-        weekday="fri"
         language="ja"
         onSave={() => fail('TYPE_LIMIT', { codes: ['TYPE_LIMIT', 'ICON_UNKNOWN'] })}
         messageFor={(failure) => (failure.code === 'TYPE_LIMIT' ? '種類は20までです' : 'アイコンを選んでください')}
@@ -209,9 +217,7 @@ describe('TypeEditor（追加と二度押し）', () => {
           }),
       )
       .mockImplementation(() => Promise.resolve(ok()));
-    render(
-      <TypeEditor mode="add" weekday="fri" language="ja" onSave={onSave} messageFor={messageFor} onClose={vi.fn()} />,
-    );
+    render(<TypeEditor mode="add" language="ja" onSave={onSave} messageFor={messageFor} onClose={vi.fn()} />);
     await user.type(screen.getByTestId('name-input'), 'びん');
     await user.dblClick(screen.getByTestId('type-editor-save'));
     expect(onSave).toHaveBeenCalledTimes(1);

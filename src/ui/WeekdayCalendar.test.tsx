@@ -50,48 +50,14 @@ describe('WeekdayCalendar', () => {
   });
 });
 
-describe('WeekdayCalendar — 各曜日の［＋］', () => {
-  function renderWithAdd(availability: Partial<Record<string, 'ok' | 'limit' | 'full'>> = {}) {
-    const onAdd = vi.fn();
-    const addState = (weekday: string) => availability[weekday] ?? 'ok';
-    render(
-      <WeekdayCalendar
-        columns={arrange(defaultTypesForTest(), 'ja')}
-        language="ja"
-        onEdit={vi.fn()}
-        onAdd={onAdd}
-        addState={addState as (weekday: Weekday) => 'ok' | 'limit' | 'full'}
-      />,
-    );
-    return { onAdd };
-  }
-
-  it('各曜日に「<曜日>にゴミを追加」のボタンを1つずつ出す（ゴミのボタンとは別）', () => {
-    renderWithAdd();
-    expect(screen.getAllByRole('button', { name: /にゴミを追加/ })).toHaveLength(7);
-    expect(screen.getByTestId('add-fri')).toHaveAccessibleName('金曜日にゴミを追加');
-    expect(screen.getByTestId('add-fri').closest('[data-testid^="type-badge-"]')).toBeNull();
-  });
-
-  it('押すと onAdd に曜日を渡す', async () => {
-    const { onAdd } = renderWithAdd();
-    await userEvent.setup().click(screen.getByTestId('add-sun'));
-    expect(onAdd).toHaveBeenCalledWith('sun');
-  });
-
-  it('その曜日に5種類あるときは押せず、理由を見える文字で添えて読み上げにもつなぐ', () => {
-    renderWithAdd({ fri: 'full' });
-    const add = screen.getByTestId('add-fri');
-    expect(add).toBeDisabled();
-    const reason = within(screen.getByTestId('calendar-column-fri')).getByText('この曜日は5種類です');
-    expect(add.getAttribute('aria-describedby')).toBe(reason.id);
-  });
-
-  it('20種類あるときはどの曜日も押せず、理由を添える', () => {
-    renderWithAdd(Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((w) => [w, 'limit'])));
-    for (const weekday of ['mon', 'sun']) {
-      expect(screen.getByTestId(`add-${weekday}`)).toBeDisabled();
+describe('WeekdayCalendar — 曜日の列に追加ボタンを置かない（GOM-1）', () => {
+  it('どの曜日の列にも追加のボタンがなく、列の中のボタンはゴミのボタンだけ（FR1.1）', () => {
+    renderCalendar();
+    for (const weekday of ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as Weekday[]) {
+      const buttons = within(screen.getByTestId(`calendar-column-${weekday}`)).queryAllByRole('button');
+      for (const button of buttons) expect(button.dataset.testid).toMatch(/^type-badge-/);
     }
-    expect(screen.getAllByText('種類は20までです')).toHaveLength(7);
+    expect(screen.queryByRole('button', { name: /追加/ })).toBeNull();
+    expect(screen.queryByTestId(/^add-/)).toBeNull();
   });
 });

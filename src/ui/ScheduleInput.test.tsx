@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { createAddDraft, setFrequency, type EditorDraft } from '../domain/editorDraft';
+import { createAddDraft, setFrequency, toggleWeekday, type EditorDraft } from '../domain/editorDraft';
 import { ScheduleInput } from './ScheduleInput';
 
 function renderInput(draft: EditorDraft, errors: { weekday?: string; week?: string } = {}) {
@@ -18,7 +18,7 @@ function renderInput(draft: EditorDraft, errors: { weekday?: string; week?: stri
   return handlers;
 }
 
-const everyFri = createAddDraft('fri');
+const everyFri = toggleWeekday(createAddDraft(), 'fri');
 const nthFri: EditorDraft = { ...setFrequency(everyFri, 'nth'), weeks: [2, 4] };
 
 describe('ScheduleInput（収集日の入力）', () => {

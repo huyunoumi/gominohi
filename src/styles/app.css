@@ -635,30 +635,37 @@ fieldset[aria-invalid='true'] .week-toggles {
   color: var(--color-error);
 }
 
-.calendar-column__add {
+/* ---- 種類の追加のボタン（曜日カレンダーと印刷の間に1つ：GOM-1）。.screen-only の中なので印刷には出ない ---- */
+
+.add-type {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-top: 8px;
 }
 
-.add-button {
-  min-width: 44px;
-  min-height: 44px;
-  border: 1px dashed var(--color-sub-text);
-  border-radius: 8px;
-  background: var(--color-card);
+.add-type__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  border: 1px dashed var(--color-primary);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.add-type__mark {
   font-size: 20px;
-  cursor: pointer;
+  line-height: 1;
 }
 
-.add-button:disabled {
+.add-type__button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
 }
 
-.add-button__reason {
+.add-type__reason {
   color: var(--color-sub-text);
   font-size: 14px;
 }

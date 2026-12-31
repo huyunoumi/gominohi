@@ -83,16 +83,20 @@ describe('GarbageCatalog', () => {
     });
   });
 
-  it('canAddTo・add・remove の決まり（TYPE_LIMIT・WEEKDAY_FULL・TYPE_NOT_FOUND）', () => {
+  it('canAdd・add・remove の決まり（WEEKDAY_FULL・TYPE_NOT_FOUND）', () => {
     const catalog = newCatalog();
-    expect(catalog.canAddTo('sun')).toEqual({ ok: true, value: undefined });
+    expect(catalog.canAdd()).toEqual({ ok: true, value: undefined });
     const added = catalog.add(draftOn(['sun']));
     expect(added.ok).toBe(true);
     const addedId = added.ok ? added.value : '';
     expect(catalog.list().at(-1)).toMatchObject({ id: addedId, addedOrder: 5 });
 
     for (let i = 0; i < 4; i += 1) catalog.add(draftOn(['sun']));
-    expect(catalog.canAddTo('sun')).toEqual({ ok: false, code: 'WEEKDAY_FULL', params: { weekdays: ['sun'] } });
+    expect(catalog.add(draftOn(['sun']))).toMatchObject({
+      ok: false,
+      code: 'WEEKDAY_FULL',
+      params: { weekdays: ['sun'] },
+    });
 
     expect(catalog.remove(addedId)).toEqual({ ok: true, value: undefined });
     expect(catalog.remove(addedId)).toEqual({ ok: false, code: 'TYPE_NOT_FOUND' });
@@ -101,16 +105,16 @@ describe('GarbageCatalog', () => {
     expect(ids.size).toBe(catalog.list().length);
   });
 
-  it('種類が20あれば canAddTo と add は TYPE_LIMIT', () => {
+  it('種類が20あれば canAdd と add は TYPE_LIMIT', () => {
     const catalog = newCatalog();
     const weekdays: Weekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
     let i = 0;
     while (catalog.limits().typeCount < 20) {
       const weekday = weekdays[i % 7] ?? 'sun';
       i += 1;
-      if (catalog.canAddTo(weekday).ok) catalog.add(draftOn([weekday], `t${i}`));
+      catalog.add(draftOn([weekday], `t${i}`));
     }
-    expect(catalog.canAddTo('sun')).toMatchObject({ ok: false, code: 'TYPE_LIMIT' });
+    expect(catalog.canAdd()).toMatchObject({ ok: false, code: 'TYPE_LIMIT' });
     expect(catalog.add(draftOn(['sun']))).toMatchObject({ ok: false, code: 'TYPE_LIMIT' });
   });
 
@@ -171,21 +175,43 @@ describe('GarbageCatalog — U2 で画面から使う追加と削除', () => {
     expect(catalog.list().map((t) => t.name)).toEqual(['b', 'c']);
   });
 
-  it('20種類あれば canAddTo・add・validate（editingId なし）が TYPE_LIMIT', () => {
+  it('20種類あれば canAdd・add・validate（editingId なし）が TYPE_LIMIT', () => {
     const catalog = emptyCatalog();
     const weekdays = ['mon', 'tue', 'wed', 'thu'] as const;
     for (let i = 0; i < 20; i += 1) catalog.add(draft(weekdays[i % 4] ?? 'mon', `t${i}`));
     expect(catalog.list()).toHaveLength(20);
-    expect(catalog.canAddTo('sun')).toMatchObject({ ok: false, code: 'TYPE_LIMIT' });
+    expect(catalog.canAdd()).toMatchObject({ ok: false, code: 'TYPE_LIMIT' });
     expect(catalog.add(draft('sun'))).toMatchObject({ ok: false, code: 'TYPE_LIMIT' });
     expect(catalog.validate(draft('sun'))).toMatchObject({ ok: false, code: 'TYPE_LIMIT' });
   });
 
-  it('選んだ曜日に5種類あれば add は WEEKDAY_FULL', () => {
+  it('canAdd：19種類なら ok、20種類で TYPE_LIMIT。5種類ある曜日があっても19種類以下なら ok（FR3.1）', () => {
+    const catalog = emptyCatalog();
+    // 金曜に5種類（いっぱい）、ほかの曜日に14種類で、計19種類
+    for (let i = 0; i < 5; i += 1) catalog.add(draft('fri', `f${i}`));
+    const others = ['mon', 'tue', 'wed', 'thu', 'sat', 'sun'] as const;
+    for (let i = 0; i < 14; i += 1) catalog.add(draft(others[i % others.length] ?? 'mon', `o${i}`));
+    expect(catalog.list()).toHaveLength(19);
+    expect(catalog.limits().countOn('fri')).toBe(5);
+    expect(catalog.canAdd()).toEqual({ ok: true, value: undefined });
+
+    expect(catalog.add(draft('sat', 'last')).ok).toBe(true);
+    expect(catalog.list()).toHaveLength(20);
+    expect(catalog.canAdd()).toEqual({ ok: false, code: 'TYPE_LIMIT' });
+  });
+
+  it('5種類ある曜日を含む下書きの add は WEEKDAY_FULL で断られ、ほかの曜日だけなら入る（FR3.2）', () => {
     const catalog = emptyCatalog();
     for (let i = 0; i < 5; i += 1) catalog.add(draft('fri', `f${i}`));
-    expect(catalog.canAddTo('fri')).toMatchObject({ ok: false, code: 'WEEKDAY_FULL' });
-    expect(catalog.add(draft('fri'))).toMatchObject({ ok: false, code: 'WEEKDAY_FULL' });
+    expect(catalog.canAdd().ok).toBe(true);
+    const mixed = {
+      ...draft('fri', 'mixed'),
+      rule: { weekdays: ['mon' as const, 'fri' as const], frequency: 'every' as const },
+    };
+    expect(catalog.add(mixed)).toMatchObject({ ok: false, code: 'WEEKDAY_FULL', params: { weekdays: ['fri'] } });
+    expect(catalog.list()).toHaveLength(5);
+    expect(catalog.add(draft('mon', 'monday only')).ok).toBe(true);
+    expect(catalog.list()).toHaveLength(6);
   });
 
   it('削除したあとの同じ id への update・remove は TYPE_NOT_FOUND', () => {

@@ -26,7 +26,8 @@ export interface CatalogLimits {
 export interface GarbageCatalog {
   list(): GarbageType[];
   limits(): CatalogLimits;
-  canAddTo(weekday: Weekday): Result;
+  /** 追加の画面を開けるか。種類が20のときだけ TYPE_LIMIT。曜日のいっぱいは保存のときに確かめる。 */
+  canAdd(): Result;
   validate(draft: GarbageTypeDraft, editingId?: string): Result;
   add(draft: GarbageTypeDraft): Result<string>;
   update(id: string, draft: GarbageTypeDraft): Result;
@@ -101,10 +102,8 @@ export function createGarbageCatalog(options: GarbageCatalogOptions): GarbageCat
       perWeekdayMax: PER_WEEKDAY_MAX,
       countOn: (weekday, excludeId) => countOn(types, weekday, excludeId),
     }),
-    canAddTo(weekday) {
-      if (types.length >= MAX_TYPES) return fail('TYPE_LIMIT');
-      if (countOn(types, weekday) >= PER_WEEKDAY_MAX) return fail('WEEKDAY_FULL', { params: { weekdays: [weekday] } });
-      return ok();
+    canAdd() {
+      return types.length >= MAX_TYPES ? fail('TYPE_LIMIT') : ok();
     },
     validate: (draft, editingId) => validateDraft(draft, { existing: types, editingId }),
     add(draft) {

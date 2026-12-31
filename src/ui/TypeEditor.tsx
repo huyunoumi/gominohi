@@ -18,7 +18,6 @@ import {
   type GarbageTypeDraft,
   type ReasonCode,
   type Result,
-  type Weekday,
 } from '../domain/model/types';
 import { messageText, type Language } from '../i18n/messages';
 import { ColorPicker } from './ColorPicker';
@@ -28,8 +27,8 @@ import { ModalFrame } from './ModalFrame';
 import { NameInput } from './NameInput';
 import { ScheduleInput } from './ScheduleInput';
 
-type EditorProps =
-  { mode: 'add'; weekday: Weekday; type?: undefined } | { mode: 'edit'; type: GarbageType; weekday?: Weekday };
+/** 追加は曜日を選ばずに開く（GOM-1 の FR2.1）。 */
+type EditorProps = { mode: 'add'; type?: undefined } | { mode: 'edit'; type: GarbageType };
 
 type TypeEditorProps = EditorProps & {
   language: Language;
@@ -71,7 +70,7 @@ function errorsFrom(failure: Failure, messageFor: (failure: Failure) => string):
 export function TypeEditor(props: TypeEditorProps) {
   const { language, onSave, onDelete, messageFor, onClose } = props;
   const [initial] = useState<EditorDraft>(() =>
-    props.mode === 'add' ? createAddDraft(props.weekday) : createEditDraft(props.type),
+    props.mode === 'add' ? createAddDraft() : createEditDraft(props.type),
   );
   const [draft, setDraft] = useState<EditorDraft>(initial);
   const [errors, setErrors] = useState<Errors>({});

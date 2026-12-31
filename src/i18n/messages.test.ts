@@ -65,7 +65,6 @@ describe('文言の表 — U2 で足す文言', () => {
     'confirm.discardOk',
     'confirm.cancel',
     'calendar.add',
-    'calendar.addFull',
     'calendar.addLimit',
     'calendar.limitNotice',
     'calendar.empty',
@@ -90,6 +89,25 @@ describe('文言の表 — U2 で足す文言', () => {
   it('名前の差し込みは文字をつなぐだけで、<script> を含む名前もそのまま文字として出る', () => {
     const name = '<script>alert(1)</script>';
     expect(messageText('ja', 'confirm.deleteMessage', { name })).toBe(`「${name}」を削除しますか？`);
+  });
+});
+
+describe('文言の表 — 追加ボタンを1つにする（GOM-1）', () => {
+  it('追加ボタンの文字は「ゴミの種類を追加」／"Add garbage type" で、曜日の差し込みを持たない（FR1.3）', () => {
+    expect(MESSAGES['calendar.add']).toEqual({ ja: 'ゴミの種類を追加', en: 'Add garbage type' });
+  });
+
+  it('曜日ごとの「5種類です」の理由の文言はもうない（FR3.1）', () => {
+    expect(MESSAGES).not.toHaveProperty(['calendar.addFull']);
+  });
+
+  it('種類がないときの案内は新しいボタンを指し、曜日の［＋］を指さない（FR4.2）', () => {
+    expect(MESSAGES['calendar.empty'].ja).toBe('ゴミの種類がありません。「ゴミの種類を追加」から追加してください');
+    expect(MESSAGES['calendar.empty'].en).toBe(
+      'There are no garbage types. Add one with the "Add garbage type" button.',
+    );
+    expect(MESSAGES['calendar.empty'].ja).not.toContain('曜日の［＋］');
+    expect(MESSAGES['calendar.empty'].en).not.toContain("day's [+]");
   });
 });
 
