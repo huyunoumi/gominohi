@@ -55,16 +55,15 @@ export const MESSAGES = {
   'calendar.heading': { ja: '曜日カレンダー', en: 'Weekly calendar' },
   'calendar.none': { ja: 'なし', en: 'None' },
   'calendar.columnLabel': { ja: '{weekday}のゴミ', en: 'Garbage on {weekday}' },
-  'calendar.add': { ja: '{weekday}にゴミを追加', en: 'Add garbage to {weekday}' },
-  'calendar.addFull': { ja: 'この曜日は5種類です', en: 'This day already has 5 types' },
+  'calendar.add': { ja: 'ゴミの種類を追加', en: 'Add garbage type' },
   'calendar.addLimit': { ja: '種類は20までです', en: 'Up to 20 types' },
   'calendar.limitNotice': {
     ja: '種類は20までです。追加するには、いらない種類を削除してください',
     en: 'You can have up to 20 types. Delete one you no longer need to add another.',
   },
   'calendar.empty': {
-    ja: 'ゴミの種類がありません。曜日の［＋］から追加してください',
-    en: "There are no garbage types. Add one with a day's [+] button.",
+    ja: 'ゴミの種類がありません。「ゴミの種類を追加」から追加してください',
+    en: 'There are no garbage types. Add one with the "Add garbage type" button.',
   },
   'badge.label': { ja: '{weekday}、{weeks}{name}、編集する', en: '{weekday}, {weeks}{name}, edit' },
 

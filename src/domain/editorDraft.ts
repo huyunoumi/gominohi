@@ -26,8 +26,9 @@ export interface EditorDraft {
 const FIRST_ICON: IconCode = LINE_ICON_CODES[0];
 const FIRST_COLOR: ColorCode = COLOR_CODES[0];
 
-export function createAddDraft(weekday: Weekday): EditorDraft {
-  return { name: '', icon: FIRST_ICON, color: FIRST_COLOR, weekdays: [weekday], frequency: 'every', weeks: [] };
+/** 追加の下書き。曜日は選ばずに始め、利用者が画面で選ぶ（GOM-1 の FR2.1）。 */
+export function createAddDraft(): EditorDraft {
+  return { name: '', icon: FIRST_ICON, color: FIRST_COLOR, weekdays: [], frequency: 'every', weeks: [] };
 }
 
 export function createEditDraft(type: GarbageType): EditorDraft {

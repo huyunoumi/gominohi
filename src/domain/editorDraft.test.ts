@@ -9,6 +9,7 @@ import {
   toggleWeekday,
 } from './editorDraft';
 import type { GarbageType } from './model/types';
+import { validateDraft } from './model/validateDraft';
 
 const nthType: GarbageType = {
   id: 't1',
@@ -20,15 +21,26 @@ const nthType: GarbageType = {
 };
 
 describe('編集中の下書き（editorDraft）', () => {
-  it('追加の下書きは、押した曜日・毎週・最初の線画（trash）・最初の色（red）・空の名前で始まる', () => {
-    expect(createAddDraft('fri')).toEqual({
+  it('追加の下書きは、曜日を選ばず・毎週・最初の線画（trash）・最初の色（red）・空の名前で始まる（FR2.1）', () => {
+    expect(createAddDraft()).toEqual({
       name: '',
       icon: 'trash',
       color: 'red',
-      weekdays: ['fri'],
+      weekdays: [],
       frequency: 'every',
       weeks: [],
     });
+  });
+
+  it('曜日を選ばないままの追加の下書きを確かめると WEEKDAY_NONE になる（FR2.2）', () => {
+    const draft = toGarbageTypeDraft({ ...createAddDraft(), name: '燃えるゴミ' });
+    expect(validateDraft(draft, { existing: [] })).toMatchObject({ ok: false, code: 'WEEKDAY_NONE' });
+    // 曜日を1つ選べば通る
+    expect(
+      validateDraft(toGarbageTypeDraft(toggleWeekday({ ...createAddDraft(), name: '燃えるゴミ' }, 'mon')), {
+        existing: [],
+      }).ok,
+    ).toBe(true);
   });
 
   it('編集の下書きは種類から作り、元の種類を書き換えない', () => {
@@ -52,7 +64,7 @@ describe('編集中の下書き（editorDraft）', () => {
   });
 
   it('週と曜日は押すたびに付け外しし、保存の形では小さい順・月〜日の順にそろえる', () => {
-    let draft = setFrequency(createAddDraft('sun'), 'nth');
+    let draft = setFrequency(toggleWeekday(createAddDraft(), 'sun'), 'nth');
     draft = toggleWeek(toggleWeek(toggleWeek(draft, 4), 2), 5);
     draft = toggleWeek(draft, 5);
     draft = toggleWeekday(draft, 'mon');
@@ -79,7 +91,7 @@ describe('編集中の下書き（editorDraft）', () => {
   });
 
   it('毎週のときの週の覚えは変更の判定に入れない', () => {
-    const initial = createAddDraft('fri');
+    const initial = toggleWeekday(createAddDraft(), 'fri');
     const remembered = setFrequency(toggleWeek(setFrequency(initial, 'nth'), 2), 'every');
     expect(isDraftDirty(initial, remembered)).toBe(false);
   });

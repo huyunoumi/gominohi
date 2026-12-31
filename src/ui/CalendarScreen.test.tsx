@@ -108,13 +108,44 @@ describe('CalendarScreen — U2 の追加・削除・知らせ', () => {
     return createMemoryStore({ [STORAGE_KEY]: asJson({ ...validSaved(), garbageTypes: types }) });
   }
 
-  it('［＋］から追加して保存すると、その曜日の最後に増え、保存される', async () => {
+  /** count 個の種類。最初の fullFriday 個は金曜、残りは月〜木に順に置く。 */
+  function typesOf(count: number, fullFriday = 0) {
+    const weekdays = ['mon', 'tue', 'wed', 'thu'];
+    return Array.from({ length: count }, (_, i) => ({
+      id: `t${i}`,
+      name: `t${i}`,
+      icon: 'trash',
+      color: 'gray',
+      rule: { weekdays: [i < fullFriday ? 'fri' : weekdays[i % 4]], frequency: 'every' },
+      addedOrder: i,
+    }));
+  }
+
+  it('追加のボタンは画面に1つだけで、曜日カレンダーと印刷の間にある（FR1.1・FR1.2）', () => {
+    renderScreen(createMemoryStore());
+    const buttons = screen.getAllByRole('button', { name: 'ゴミの種類を追加' });
+    expect(buttons).toHaveLength(1);
+    const add = screen.getByTestId('add-type');
+    expect(buttons[0]).toBe(add);
+    const calendar = calendarRegion();
+    const print = screen.getByRole('region', { name: '印刷' });
+    expect(calendar.contains(add)).toBe(false);
+    expect(print.contains(add)).toBe(false);
+    expect(calendar.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(add.compareDocumentPosition(print) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('追加のボタンを押すと追加の画面が曜日を選ばずに開き、曜日を選んで保存すると、その曜日の最後に増えて保存される（FR2.1）', async () => {
     const store = createMemoryStore();
     const { user } = renderScreen(store);
-    await user.click(screen.getByTestId('add-sun'));
-    expect(screen.getByRole('dialog', { name: '種類を追加' })).toBeInTheDocument();
+    await user.click(screen.getByTestId('add-type'));
+    const dialog = screen.getByRole('dialog', { name: '種類を追加' });
+    for (const weekday of ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']) {
+      expect(within(dialog).getByTestId(`weekday-toggle-${weekday}`)).toHaveAttribute('aria-pressed', 'false');
+    }
     await user.type(screen.getByTestId('name-input'), 'びん');
     await user.click(screen.getByTestId('icon-glass'));
+    await user.click(screen.getByTestId('weekday-toggle-sun'));
     await user.click(screen.getByTestId('type-editor-save'));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(within(column('sun')).getByText('びん')).toBeInTheDocument();
@@ -130,24 +161,57 @@ describe('CalendarScreen — U2 の追加・削除・知らせ', () => {
     expect(within(column('sat')).getByText('なし')).toBeInTheDocument();
   });
 
-  it('種類が0件なら案内を出す', () => {
+  it('種類が0件なら、新しいボタンを指す案内を出す（FR4.2）', () => {
     renderScreen(savedWith([]));
-    expect(screen.getByTestId('empty-notice')).toHaveTextContent('曜日の［＋］から追加してください');
+    expect(screen.getByTestId('empty-notice')).toHaveTextContent(
+      'ゴミの種類がありません。「ゴミの種類を追加」から追加してください',
+    );
+    expect(screen.getByTestId('add-type')).toBeEnabled();
   });
 
-  it('20種類あれば知らせを出し、［＋］は押せない', () => {
-    const weekdays = ['mon', 'tue', 'wed', 'thu'];
-    const types = Array.from({ length: 20 }, (_, i) => ({
-      id: `t${i}`,
-      name: `t${i}`,
-      icon: 'trash',
-      color: 'gray',
-      rule: { weekdays: [weekdays[i % 4]], frequency: 'every' },
-      addedOrder: i,
-    }));
-    renderScreen(savedWith(types));
+  it('20種類あれば知らせを出し、追加のボタンは押せず、理由をつなぐ（FR3.1）', () => {
+    renderScreen(savedWith(typesOf(20)));
     expect(screen.getByTestId('limit-notice')).toHaveTextContent('種類は20までです');
-    expect(screen.getByTestId('add-sun')).toBeDisabled();
+    const add = screen.getByTestId('add-type');
+    expect(add).toBeDisabled();
+    expect(add).toHaveAccessibleDescription('種類は20までです');
+  });
+
+  it('5種類ある曜日があっても、19種類以下なら追加のボタンは押せる（FR3.1）', () => {
+    renderScreen(savedWith(typesOf(19, 5)));
+    expect(within(column('fri')).getAllByTestId(/^type-badge-/)).toHaveLength(5);
+    expect(screen.getByTestId('add-type')).toBeEnabled();
+    expect(screen.queryByTestId('limit-notice')).toBeNull();
+  });
+
+  it('5種類ある曜日を選んで保存すると、種類は増えず「金曜日はすでに5種類あります」を出す（FR3.2）', async () => {
+    const store = savedWith(typesOf(5, 5));
+    const { user } = renderScreen(store);
+    await user.click(screen.getByTestId('add-type'));
+    await user.type(screen.getByTestId('name-input'), 'びん');
+    await user.click(screen.getByTestId('weekday-toggle-fri'));
+    await user.click(screen.getByTestId('type-editor-save'));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByTestId('weekday-error')).toHaveTextContent('金曜日はすでに5種類あります');
+    expect(store.writes).toHaveLength(0);
+    expect(within(column('fri')).getAllByTestId(/^type-badge-/)).toHaveLength(5);
+  });
+
+  it('追加の画面でやめると、追加のボタンにフォーカスが戻る（FR4.1）', async () => {
+    const { user } = renderScreen(createMemoryStore());
+    await user.click(screen.getByTestId('add-type'));
+    await user.click(screen.getByTestId('type-editor-cancel'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByTestId('add-type')).toHaveFocus();
+  });
+
+  it('種類をすべて削除すると、直した案内が出て、フォーカスは追加のボタンに移る（FR4.1・FR4.2）', async () => {
+    const { user } = renderScreen(savedWith(typesOf(1)));
+    await user.click(badgeIn('mon', 't0'));
+    await user.click(screen.getByTestId('editor-delete'));
+    await user.click(screen.getByTestId('confirm-ok'));
+    expect(screen.getByTestId('empty-notice')).toHaveTextContent('「ゴミの種類を追加」から追加してください');
+    expect(screen.getByTestId('add-type')).toHaveFocus();
   });
 });
 

@@ -29,7 +29,8 @@ import { PrintSheet } from './PrintSheet';
 import { ResetButton } from './ResetButton';
 import { SavedToast, type ToastState } from './SavedToast';
 import { TypeEditor } from './TypeEditor';
-import { WeekdayCalendar, type AddState } from './WeekdayCalendar';
+import { AddTypeButton } from './AddTypeButton';
+import { WeekdayCalendar } from './WeekdayCalendar';
 
 export interface NoticeState {
   noticeId: 'sample-schedule';
@@ -162,19 +163,25 @@ function withSampleDismissed(notices: NoticeState[]): NoticeState[] {
   return notices.map((notice) => (notice.noticeId === 'sample-schedule' ? { ...notice, dismissed: true } : notice));
 }
 
-type EditTarget = { mode: 'edit'; typeId: string; weekday: Weekday } | { mode: 'add'; weekday: Weekday };
+type EditTarget = { mode: 'edit'; typeId: string; weekday: Weekday } | { mode: 'add' };
 
-/** 編集画面を閉じたあとに指す場所：押したゴミか、その曜日の［＋］。 */
-type FocusTarget = { kind: 'badge'; typeId: string; weekday: Weekday } | { kind: 'add'; weekday: Weekday };
+/**
+ * 編集画面を閉じたあとに指す場所：押したゴミか、「ゴミの種類を追加」のボタン（GOM-1 の FR4.1）。
+ * 追加したゴミは曜日を決めずに指す（いちばん前の曜日の列のものを指す）。
+ */
+type FocusTarget = { kind: 'badge'; typeId: string; weekday?: Weekday } | { kind: 'add' };
 
 function findFocusTarget(container: HTMLElement | null, target: FocusTarget): HTMLElement | null {
   if (container === null) return null;
-  const add = container.querySelector<HTMLElement>(`[data-testid="add-${target.weekday}"]`);
+  const add = container.querySelector<HTMLElement>('[data-testid="add-type"]');
   if (target.kind === 'add') return add;
   const badges = [...container.querySelectorAll<HTMLElement>('[data-type-id]')].filter(
     (badge) => badge.dataset.typeId === target.typeId,
   );
-  const sameDay = badges.find((badge) => badge.closest(`[data-testid="calendar-column-${target.weekday}"]`));
+  const sameDay =
+    target.weekday === undefined
+      ? undefined
+      : badges.find((badge) => badge.closest(`[data-testid="calendar-column-${target.weekday}"]`));
   return sameDay ?? badges[0] ?? add;
 }
 
@@ -220,9 +227,7 @@ export function CalendarScreen({ store, siteUrl, browserLanguages }: CalendarScr
     if (editing === null) return;
     focusBackRef.current =
       target ??
-      (editing.mode === 'edit'
-        ? { kind: 'badge', typeId: editing.typeId, weekday: editing.weekday }
-        : { kind: 'add', weekday: editing.weekday });
+      (editing.mode === 'edit' ? { kind: 'badge', typeId: editing.typeId, weekday: editing.weekday } : { kind: 'add' });
     setEditing(null);
   }
 
@@ -321,7 +326,7 @@ export function CalendarScreen({ store, siteUrl, browserLanguages }: CalendarScr
       const added = catalog.add(draft);
       if (!added.ok) return added;
       persist(true);
-      closeEditor({ kind: 'badge', typeId: added.value, weekday: editing.weekday });
+      closeEditor({ kind: 'badge', typeId: added.value });
       return ok();
     }
     const updated = catalog.update(editing.typeId, draft);
@@ -336,18 +341,13 @@ export function CalendarScreen({ store, siteUrl, browserLanguages }: CalendarScr
     const removed = catalog.remove(id);
     if (!removed.ok) return removed;
     persist(false);
-    closeEditor({ kind: 'add', weekday: editing.weekday });
+    closeEditor({ kind: 'add' });
     return ok();
   }
 
-  function openAdd(weekday: Weekday) {
-    if (catalog.canAddTo(weekday).ok) setEditing({ mode: 'add', weekday });
-  }
-
-  function addState(weekday: Weekday): AddState {
-    const checked = catalog.canAddTo(weekday);
-    if (checked.ok) return 'ok';
-    return checked.code === 'TYPE_LIMIT' ? 'limit' : 'full';
+  /** 追加の画面を開く。押せないのは種類が20のときだけで、曜日のいっぱいは保存のときに確かめる（GOM-1 の FR3）。 */
+  function openAdd() {
+    if (catalog.canAdd().ok) setEditing({ mode: 'add' });
   }
 
   const columns = arrange(types, language);
@@ -385,9 +385,8 @@ export function CalendarScreen({ store, siteUrl, browserLanguages }: CalendarScr
             language={language}
             types={types}
             onEdit={(typeId, weekday) => setEditing({ mode: 'edit', typeId, weekday })}
-            onAdd={openAdd}
-            addState={addState}
           />
+          <AddTypeButton language={language} disabled={atLimit} onAdd={openAdd} />
           <PrintPanel
             language={language}
             title={printView.title}
@@ -399,9 +398,8 @@ export function CalendarScreen({ store, siteUrl, browserLanguages }: CalendarScr
         </main>
         {editing?.mode === 'add' && (
           <TypeEditor
-            key={`add-${editing.weekday}`}
+            key="add"
             mode="add"
-            weekday={editing.weekday}
             language={language}
             onSave={saveDraft}
             messageFor={messageFor}
