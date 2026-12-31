@@ -1424,3 +1424,23 @@
 **Answer Mode**: guide (reused from requirements-analysis)
 
 ---
+
+## Workflow Parked
+**Timestamp**: 2026-12-31T23:53:24Z
+**Event**: WORKFLOW_PARKED
+**Stage**: deployment-execution
+**Person Reply**: OK。dgit flowに従ってdevelopにマージしてほしい。
+**Message Id**: 394eb7d0
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-31T23:55:05Z
+**Event**: HUMAN_TURN
+**Session**: 4050b08e-a746-44e3-9cf1-17201aa8bdf2
+**Origin**: person
+**Source**: typed
+**Message Id**: ff73a87e
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261231-single-add-button/operation/deployment-pipeline/deployment-pipeline-questions.md","entries":{"Q1":"283b3f862cdf7410","Q2":"8545cd2104a7b45a","Q3":"1a5ca76701f96daa","Q4":"3c7a0d3992cc53a0","Q5":"7cc7f6609c3f4250"}}
+
+---
