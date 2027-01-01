@@ -3,7 +3,8 @@ import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { arrange } from '../domain/WeeklyArrangement';
 import { defaultTypesForTest } from '../domain/model/__fixtures__/garbageTypes';
-import type { GarbageType, Weekday } from '../domain/model/types';
+import { PER_WEEKDAY_MAX, type GarbageType, type Weekday } from '../domain/model/types';
+import appCss from '../styles/app.css?raw';
 import { WeekdayCalendar } from './WeekdayCalendar';
 
 function renderCalendar(types: GarbageType[] = defaultTypesForTest(), onEdit = vi.fn()) {
@@ -59,5 +60,27 @@ describe('WeekdayCalendar — 曜日の列に追加ボタンを置かない（GO
     }
     expect(screen.queryByRole('button', { name: /追加/ })).toBeNull();
     expect(screen.queryByTestId(/^add-/)).toBeNull();
+  });
+});
+
+describe('WeekdayCalendar — 曜日をまたいで行をそろえるスタイル（GOM-2、FR2.3（変更））', () => {
+  /** スタイルの中の、ある選択子の指定のかたまり（幅 768px 以上の範囲にある最初のもの）。 */
+  function ruleOf(selector: string): string {
+    const wide = appCss.slice(appCss.indexOf('@media (min-width: 768px)'));
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const match = new RegExp(`(?:^|\\n)\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(wide);
+    if (match?.[1] === undefined) throw new Error(`${selector} の指定がない`);
+    return match[1];
+  }
+
+  it('行の数は「曜日の名前の1行＋1つの曜日に置けるゴミの上限（PER_WEEKDAY_MAX）」と同じ', () => {
+    expect(ruleOf('.calendar-grid')).toContain(`grid-template-rows: auto repeat(${PER_WEEKDAY_MAX}, auto)`);
+    expect(ruleOf('.calendar-column')).toContain(`grid-row: span ${PER_WEEKDAY_MAX + 1}`);
+    expect(ruleOf('.calendar-column__items')).toContain(`grid-row: 2 / span ${PER_WEEKDAY_MAX}`);
+  });
+
+  it('列と列の中の一覧は、行を subgrid で受け継ぐ', () => {
+    expect(ruleOf('.calendar-column')).toContain('grid-template-rows: subgrid');
+    expect(ruleOf('.calendar-column__items')).toContain('grid-template-rows: subgrid');
   });
 });

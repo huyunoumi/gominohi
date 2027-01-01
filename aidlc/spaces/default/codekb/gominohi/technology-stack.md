@@ -1,6 +1,6 @@
 # Technology Stack
 
-版は `package.json` に書かれた範囲です（実際に入る版は `package-lock.json` で固定。今回は開いていません）。依存の向きと役割は `dependencies.md` を見てください。
+版は `package.json` に書かれた範囲です（実際に入る版は `package-lock.json` で固定。前回も今回も開いていません）。GOM-2 のスキャンでは `package.json` を開き直しておらず、下の表は前回（GOM-1 の全体スキャン）の記録のままです。依存の向きと役割は `dependencies.md` を見てください。
 
 ## 言語と実行環境
 
@@ -18,7 +18,7 @@
 | React | `^19.3.1` | 関数の部品と Hooks。`ErrorBoundary` だけクラス |
 | react-dom | `^19.3.1` | `createRoot`（記録の受け口つき）、`createPortal`、`flushSync` |
 | @tabler/icons-react | `^3.60.0` | 線画のアイコン13個を名前で取り込む（MIT） |
-| CSS | 1ファイル（`src/styles/app.css`） | CSS の変数、grid、`@media (min-width: 768px)`、`@media print`、`@page` |
+| CSS | 1ファイル（`src/styles/app.css`、1012行） | CSS の変数、grid（曜日カレンダーの列・列の中・バッジ）、flex（バッジの中の横並び・追加のボタン）、`@media (min-width: 768px)`、`@media print`、`@page`。`:has()` はお知らせの `.notice-list:has(...)`（138行）だけ。`subgrid` と `grid-template-rows` は未使用。`align-content: start` は編集画面の `.editor__body`（418行）だけで使っている |
 
 ルーター・状態管理の部品・CSS の部品・外部のフォントは使っていません。
 
@@ -34,13 +34,13 @@
 
 | 項目 | 版 | 使い方 |
 | --- | --- | --- |
-| Vitest | `^5.1.2` | 単体・部品のテスト（jsdom） |
+| Vitest | `^5.1.2` | 単体・部品のテスト（jsdom）。`?raw` で CSS を文字として読むテストもある（`TypeBadge.test.tsx`） |
 | @vitest/coverage-v8 | `^5.1.2` | `src/domain`・`src/storage`・`src/i18n` の行 80% |
-| jsdom | `^31.3.0` | テストの DOM |
+| jsdom | `^31.3.0` | テストの DOM（配置は計算しないので、見た目の位置は確かめられない） |
 | @testing-library/react | `^16.3.3` | 部品のテスト |
 | @testing-library/user-event | `^14.6.15` | 操作の再現 |
 | @testing-library/jest-dom | `^8.0.0` | DOM の確かめ |
-| @playwright/test | `^1.66.1` | 通しのテスト（Chromium・WebKit、`ja-JP`） |
+| @playwright/test | `^1.66.1` | 通しのテスト（Chromium・WebKit の2つ、`ja-JP`）。`boundingBox()` で位置を測れる |
 
 ## 品質の道具
 

@@ -1,6 +1,6 @@
 # Component Inventory
 
-各部品の責任と依存の一覧です（この一覧の持ち主はこのファイルです。ほかの文書はここを参照します）。見出しの名前は `reverse-engineering-timestamp.md` の `components` と同じにしています。
+各部品の責任と依存の一覧です（この一覧の持ち主はこのファイルです。ほかの文書はここを参照します）。見出しの名前は `reverse-engineering-timestamp.md` の `components` と同じにしています。GOM-2 のスキャンで深く読み直したのは `WeekdayCalendar`・`TypeBadge`・`TypeDot`・`AddTypeButton`・`PrintSheet`・`WeeklyArrangement`・`app.css` です。ほかの部品は前回（GOM-1 の全体スキャン）の記録に、GOM-1 の差分で変わった所だけを直しています。
 
 ## 入口
 
@@ -17,41 +17,50 @@
 ## 画面の部品（`src/ui/`）
 
 ### CalendarScreen
-- 場所：`src/ui/CalendarScreen.tsx`（430行）
+- 場所：`src/ui/CalendarScreen.tsx`（428行）
 - 責任：画面全体の持ち主。起動の流れ（`startUp`）、言語の切り替え、お知らせ、種類の追加・変更・削除、タイトルの保存、印刷、最初の状態に戻す、編集画面を閉じたあとのフォーカスの戻し先。
-- 追加に関わる所（GOM-1 で変わる）：
-  - `EditTarget` の `{ mode: 'add'; weekday }`、`FocusTarget` の `{ kind: 'add'; weekday }`（165〜168行）
-  - `findFocusTarget` が `[data-testid="add-<曜日>"]` を探す（170〜179行）
-  - `closeEditor`：追加をやめたらその曜日の［＋］へ戻す（219〜227行）
-  - `saveDraft`：追加できたら新しいバッジへ（318〜332行）。`deleteType`：削除のあとはその曜日の［＋］へ（334〜341行）
-  - `openAdd(weekday)`・`addState(weekday)`：`catalog.canAddTo(weekday)` で曜日ごとに判断（343〜351行）
-  - 描画：`main.app__main` の中に `empty-notice` → `limit-notice` → `WeekdayCalendar`（`onAdd`・`addState` を渡す）→ `PrintPanel` → `ResetButton`（372〜399行）。追加の `TypeEditor` は `key={'add-' + weekday}` で描く（400〜410行）
+- 追加に関わる所（GOM-1 のあと）：
+  - `EditTarget` は `{ mode: 'edit'; typeId; weekday } | { mode: 'add' }`、`FocusTarget` は `{ kind: 'badge'; typeId; weekday? } | { kind: 'add' }`（166〜172行）
+  - `findFocusTarget` は `[data-testid="add-type"]` を探し、曜日がなければ最初に見つかったバッジを指す（174行〜）
+  - `openAdd()` は `catalog.canAdd()` だけで判断（349〜351行）。`atLimit`（356行）を `AddTypeButton` の `disabled` と `limit-notice` に使う
+  - 描画：`main.app__main` の中に `empty-notice` → `limit-notice` → `WeekdayCalendar` → `AddTypeButton` → `PrintPanel` → `ResetButton`（372〜398行）。追加の `TypeEditor` は `key="add"`（399〜407行）
+- 曜日カレンダーには `columns`（`arrange(types, language)`）と `types` を渡す。列やバッジの見た目には関わらない。
 - 依存：`GarbageCatalog`、`PrintSheetModel`、`WeeklyArrangement`、`SettingsStorage`、`Localization`、`detectLanguage`、`browserLanguages`、`log`、各部品
 
 ### WeekdayCalendar
-- 場所：`src/ui/WeekdayCalendar.tsx`（108行）
-- 責任：見出し「曜日カレンダー」（h2）の `section.card.calendar` に、月〜日の7列（`div.calendar-column`、`role="group"`、`data-testid="calendar-column-<曜日>"`）を描く。各列は曜日の見出し（h3）、種類のバッジの並び（なければ「なし」）。
-- 追加ボタン（今の作り）：内部の部品 `AddButton`（21〜55行）を、`onAdd` が渡されたときに**各列の最後に1つずつ（計7個）**描く（95〜102行）。
-  - `button.add-button`、見える文字は「＋」（`aria-hidden`）、読み上げ名 `calendar.add`（例：「金曜日にゴミを追加」）、`data-testid="add-<曜日>"`
-  - `addState(weekday)` が `limit`／`full` なら `disabled` にし、理由の文（`calendar.addLimit`／`calendar.addFull`）を `span.add-button__reason` で添え、`aria-describedby` で結ぶ
-  - 入れ物は `div.calendar-column__add`
-- export：`WeekdayCalendar`、`AddState`
-- 依存：`TypeBadge`、`WeeklyArrangement`（`weekdayShort`・`weekdayLong`）、`messages`
+- 場所：`src/ui/WeekdayCalendar.tsx`（59行）
+- 責任：見出し「曜日カレンダー」（h2、`id="calendar-heading"`）の `section.card.calendar`（`data-testid="weekday-calendar"`）に、`div.calendar-grid` と月〜日の7列を描く。
+- 列のマークアップ：`div.calendar-column`（`role="group"`、`aria-labelledby="calendar-day-<曜日>"`、`data-testid="calendar-column-<曜日>"`）の中に、`h3.calendar-column__day`（曜日の短い名前）と、ゴミがあれば `ul.calendar-column__items` の `li` ごとに `TypeBadge`、なければ `p.calendar-column__none`（「なし」）。
+- 読み上げ用に、各ゴミの週（`weeksOf(types, typeId)`：第N週なら `rule.weeks`、毎週なら空）を `TypeBadge` に渡す。
+- GOM-1 で、列の中の追加ボタン（`AddButton`）と props の `onAdd`・`addState`、型 `AddState` はなくなった。
+- 並びのスタイルとずれの見込み（GOM-2 の場所）は `architecture.md` の「曜日カレンダーの並び（GOM-2 の場所）」と `app.css` の項。
+- テスト：`src/ui/WeekdayCalendar.test.tsx`（見出し、7列の順、「なし」、列の中の順、`onEdit`、列に追加のボタンがないこと）。見た目の位置は確かめていない。
+- 依存：`TypeBadge`、`WeeklyArrangement`（`weekdayShort`）、`messages`
 
 ### TypeBadge
-- 場所：`src/ui/TypeBadge.tsx`
-- 責任：週の印・色の丸のアイコン・名前のバッジ。画面では編集を開くボタン（`data-testid="type-badge-<id>"`、`data-type-id`）、印刷では飾りだけ。
-- 依存：`TypeDot`、`WeeklyArrangement`
+- 場所：`src/ui/TypeBadge.tsx`（54行）
+- 責任：ゴミの種類のバッジ（BR3.4）。中身は共通の `BadgeContent`：週の印があれば `span.week-mark`、その下に `span.type-badge__body`（`TypeDot` と `span.type-badge__name`）。印・アイコン・名前のどれも省かない。
+- 画面では編集を開く `button.type-badge`（`aria-label` は `badge.label`：「金曜日、第2・第4週、燃えないゴミ、編集する」、`data-testid="type-badge-<id>"`、`data-type-id`）。印刷（`variant="print"`）または `onEdit` なしでは `div.type-badge.type-badge--print` で押せない。
+- 週の印はバッジの中の別の行になるので、印のあるバッジだけ高くなる（GOM-2 の横のずれの原因の見込み）。
+- テスト：`src/ui/TypeBadge.test.tsx`（印・アイコン・名前、毎週は印なし、読み上げ名、`onEdit`、名前を HTML として扱わない、印刷は押せない、色の値が `colors.ts` と同じか `app.css?raw` で確かめる、絵文字）。
+- 依存：`TypeDot`、`WeeklyArrangement`（`spokenWeeks`・`weekdayLong`）、`messages`
 
 ### TypeDot
-- 場所：`src/ui/TypeDot.tsx`
-- 責任：色の丸の上の白い線画アイコン、または絵文字。読み上げない。
-- 依存：`icons`、`emoji`
+- 場所：`src/ui/TypeDot.tsx`（27行）
+- 責任：色の丸（`span.type-dot.type-dot--<色>`）の上の白い線画アイコン（18px、stroke 2）、または絵文字（`span.type-dot__emoji`）。どちらも `aria-hidden` で読み上げない。
+- 依存：`icons`、`emoji`、`types`（`isEmojiIconCode`）
+
+### AddTypeButton
+- 場所：`src/ui/AddTypeButton.tsx`（37行、GOM-1 で追加）
+- 責任：「ゴミの種類を追加」のボタンを画面に1つだけ置く（GOM-1 の FR1・FR3.1）。`div.add-type` の中に `button.button.add-type__button`（`data-testid="add-type"`）。「＋」（`span.add-type__mark`）は `aria-hidden` で、読み上げ名は文字だけ。`disabled`（種類が20）のときは理由 `span.add-type__reason`（`id="add-type-reason"`、`data-testid="add-type-reason"`、「種類は20までです」）を添えて `aria-describedby` で結ぶ。
+- 置き場所は `CalendarScreen` の中で `WeekdayCalendar` の後ろ、`PrintPanel` の前。曜日カレンダーの `section` の外なので、列の並びには影響しない。`.screen-only` の中なので印刷には出ない。
+- テスト：`src/ui/AddTypeButton.test.tsx`（記号と文字、英語の名前、`onAdd`、押せないときの理由と `aria-describedby`）。
+- 依存：`messages`
 
 ### TypeEditor
-- 場所：`src/ui/TypeEditor.tsx`（250行）
-- 責任：種類の追加（`mode: 'add'`、**`weekday` が必須**）と編集（`mode: 'edit'`）の画面。名前 → アイコン → 色 → 収集日 → 理由 →（編集だけ）削除。保存のときの不正は欄ごとに出し、最初の欄を指す。変更があれば閉じる前に確認する。
-- 追加の下書き：`createAddDraft(props.weekday)` で、押した曜日を選んだ状態で始める（73〜75行）。
+- 場所：`src/ui/TypeEditor.tsx`
+- 責任：種類の追加（`mode: 'add'`、曜日なしで開く。GOM-1）と編集（`mode: 'edit'`）の画面。名前 → アイコン → 色 → 収集日 → 理由 →（編集だけ）削除。保存のときの不正は欄ごとに出し、最初の欄を指す。変更があれば閉じる前に確認する。
+- 追加の下書き：`createAddDraft()` で曜日を選ばない状態で始める。
 - 依存：`editorDraft`、`NameInput`、`IconPicker`、`ColorPicker`、`ScheduleInput`、`ModalFrame`、`ConfirmDialog`
 
 ### NameInput
@@ -100,9 +109,10 @@
 - 依存：`messages`
 
 ### PrintSheet
-- 場所：`src/ui/PrintSheet.tsx`
-- 責任：印刷のときだけ出す7列の表。見出しはタイトル（空ならサービス名）、下の行にサービス名と本番のアドレス。
-- 依存：`TypeBadge`、`WeeklyArrangement`
+- 場所：`src/ui/PrintSheet.tsx`（62行）
+- 責任：印刷のときだけ出す7列の表（`section.print-sheet`、`table.print-sheet__table`）。見出しの行に曜日の `th`、本体の1行に曜日ごとの `td` を置き、`td` の中に `TypeBadge`（`variant="print"`、`weeks={[]}`）を並べる。ゴミがなければ `span.print-sheet__none`（「なし」）。見出しはタイトル（空ならサービス名）、下の行にサービス名と本番のアドレス。
+- `td` は `vertical-align: top` なので縦は上にそろう。バッジの中身は画面と同じなので、週の印の有無による横のずれは印刷でも起きる見込み。
+- 依存：`TypeBadge`、`WeeklyArrangement`（`weekdayShort`）、`messages`
 
 ### NoticeList
 - 場所：`src/ui/NoticeList.tsx`
@@ -150,12 +160,12 @@
 
 ### GarbageCatalog
 - 場所：`src/domain/GarbageCatalog.ts`
-- 責任：種類と収集ルールの持ち主。一覧・上限・追加・変更・削除・初期値・区分の読み込み。`canAddTo(weekday)` で曜日ごとに追加できるかを返す。窓口は `api-documentation.md`。
+- 責任：種類と収集ルールの持ち主。一覧・上限・追加・変更・削除・初期値・区分の読み込み。`canAdd()` で追加の画面を開けるか（種類が20でないか）を返す（GOM-1 で `canAddTo(weekday)` から変わった）。窓口は `api-documentation.md`。
 - 依存：`validateDraft`、`parseGarbageTypes`、`defaults`、`types`
 
 ### WeeklyArrangement
-- 場所：`src/domain/WeeklyArrangement.ts`
-- 責任：7曜日の列にする（列の中は追加した順）、週の印・読み上げ・ルールの文。
+- 場所：`src/domain/WeeklyArrangement.ts`（87行）
+- 責任：7曜日の列にする（`arrange`：列の中は `addedOrder` の順、各ゴミに `weekMark` を付ける）、週の印（`weekMark`）・読み上げ（`spokenWeeks`）・ルールの文（`describeRule`・`confirmationText`）・曜日の名前（`weekdayShort`・`weekdayLong`）。列ごとに独立した並びで、列をまたいだ行の情報は作らない。
 - 依存：`messages`、`types`
 
 ### PrintSheetModel
@@ -165,7 +175,7 @@
 
 ### editorDraft
 - 場所：`src/domain/editorDraft.ts`
-- 責任：編集画面の下書き。`createAddDraft(weekday)` は曜日を1つ選び、アイコンは `trash`、色は `red`、毎週で始める。
+- 責任：編集画面の下書き。`createAddDraft()` は曜日を選ばず、アイコンは最初の線画、色は最初の色、毎週で始める（GOM-1）。
 - 依存：`types`、`validateDraft`
 
 ### printTitle
@@ -175,7 +185,7 @@
 
 ### model
 - 場所：`src/domain/model/`
-- 責任：型と記号の一覧（`types.ts`：曜日・アイコン43・色10・理由の記号・上限）、下書きの確かめ（`validateDraft.ts`）、保存データの種類の読み取り（`parseGarbageTypes.ts`）、初期値の5種類（`defaults.ts`）、線画アイコンの対応（`icons.ts`）、絵文字（`emoji.ts`）、色の値と明るさの差（`colors.ts`）、見た目の文字数（`graphemes.ts`）。
+- 責任：型と記号の一覧（`types.ts`：曜日・アイコン43・色10・理由の記号・上限、`WeekdayItem`・`WeekdayColumn`）、下書きの確かめ（`validateDraft.ts`）、保存データの種類の読み取り（`parseGarbageTypes.ts`）、初期値の5種類（`defaults.ts`：燃えるゴミ 月・木 毎週、燃えないゴミ 金 第2・4週、プラスチック 水 毎週、資源ゴミ 火 毎週、古紙 土 第1・3週）、線画アイコンの対応（`icons.ts`）、絵文字（`emoji.ts`）、色の値と明るさの差（`colors.ts`）、見た目の文字数（`graphemes.ts`）。
 - 依存：`@tabler/icons-react`（`icons.ts`）、`log`（`graphemes.ts`）
 
 ## 保存・文言・記録
@@ -196,7 +206,7 @@
 
 ### messages
 - 場所：`src/i18n/messages.ts`
-- 責任：日英の文言の表と差し込み（`formatMessage`）・並べ方（`joinList`）。追加ボタンの文言は `calendar.add`・`calendar.addFull`・`calendar.addLimit`、空のときの案内 `calendar.empty`（「曜日の［＋］から追加してください」）、上限の知らせ `calendar.limitNotice`。
+- 責任：日英の文言の表と差し込み（`formatMessage`）・並べ方（`joinList`）。追加ボタンの文言は `calendar.add`（「ゴミの種類を追加」）・`calendar.addLimit`、空のときの案内 `calendar.empty`（「「ゴミの種類を追加」から追加してください」）、上限の知らせ `calendar.limitNotice`。GOM-1 で `calendar.addFull` はなくなった。週の印の形は `weekMark.format`。
 
 ### detectLanguage
 - 場所：`src/i18n/detectLanguage.ts`
@@ -209,8 +219,21 @@
 ## スタイル
 
 ### app.css
-- 場所：`src/styles/app.css`（1005行）
-- 責任：すべてのスタイル。追加ボタンは `.calendar-column__add`・`.add-button`・`.add-button:disabled`・`.add-button__reason`（638〜664行）。画面の縦の並びは `.app__main`（grid、間 16px）。カード `.card`、印刷の領域 `.print-panel`（748〜756行）、768px 以上の7列（798〜848行）、印刷（897〜1005行）。
+- 場所：`src/styles/app.css`（1012行）
+- 責任：すべてのスタイル。区切りの並びは `code-structure.md`。
+- 曜日カレンダー（GOM-2 で触る所）：
+  - `.calendar-grid`（239〜243行）：grid、1列、間 0。768px 以上は `repeat(7, minmax(0, 1fr))`、間 8px（830〜833行）。`align-items` はなく、列は同じ高さに伸びる。
+  - `.calendar-column`（245〜253行）：grid、`grid-template-columns: 48px 1fr`、`align-items: start`、間 8px、上下 8px の余白、上の線、`min-width: 0`。768px 以上は `grid-template-columns: 1fr`、左の線、左 8px の余白（835〜845行）。`grid-template-rows` と `align-content` はない。
+  - `.calendar-column__day`（255〜259行）：16px・太字、`padding-top: 10px`（768px 以上は 0、中央そろえ：847〜850行）。
+  - `.calendar-column__none`（261〜265行）：`padding-top: 10px`（768px 以上は 0、中央そろえ：852〜855行）。
+  - `.calendar-column__items`（267〜274行）：`ul`、grid、間 4px、`min-width: 0`。
+- 種類のバッジ：
+  - `.type-badge`（278〜289行）：grid、間 2px、幅 100%、`min-height: 44px`、`padding: 4px 6px`、透明な 1px の枠、左そろえ。`grid-template-rows` はなく、週の印があると行が1つ増える。
+  - `.type-badge__body`（299〜304行）：flex、`align-items: center`、間 8px。`.type-badge__name`（306〜309行）は `overflow-wrap: anywhere` で折り返す。
+  - `.week-mark`（311〜318行）：`justify-self: start`、13px、背景 `--color-week-mark`、角丸 6px。
+  - `.type-dot`（320〜331行）：28px の丸、`print-color-adjust: exact`。色は 338〜367行。
+- 追加のボタン（GOM-1）：`.add-type`・`.add-type__button`・`.add-type__mark`・`.add-type__button:disabled`・`.add-type__reason`（638〜671行）。
+- 画面の縦の並びは `.app__main`（201〜205行、grid、間 16px）。カード `.card`（207〜213行）、印刷の領域 `.print-panel`、768px 以上の上書き（805〜900行）、印刷（902〜1012行。`td` の `vertical-align: top` は 947〜952行、印刷のバッジは 958〜1000行付近）。
 
 ## 道具と自動化
 

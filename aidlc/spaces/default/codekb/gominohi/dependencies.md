@@ -32,15 +32,23 @@ Dependabot（`.github/dependabot.yml`）は月1回、npm と GitHub Actions の�
 ```mermaid
 flowchart TD
   CS["ui/CalendarScreen"] --> WC["ui/WeekdayCalendar"]
+  CS --> AT["ui/AddTypeButton"]
   CS --> TE["ui/TypeEditor"]
   CS --> PP["ui/PrintPanel"]
+  CS --> PS["ui/PrintSheet"]
   CS --> GC["domain/GarbageCatalog"]
   CS --> WA["domain/WeeklyArrangement"]
   CS --> PSM["domain/PrintSheetModel"]
   CS --> SS["storage/SettingsStorage"]
   CS --> LOC["i18n/Localization"]
+  WC --> TB["ui/TypeBadge"]
+  PS --> TB
+  TB --> DOT["ui/TypeDot"]
   WC --> WA
+  TB --> WA
+  PS --> WA
   WC --> MSG["i18n/messages"]
+  AT --> MSG
   TE --> ED["domain/editorDraft"]
   GC --> VD["domain/model/validateDraft"]
   GC --> PG["domain/model/parseGarbageTypes"]
@@ -54,18 +62,23 @@ flowchart TD
   SS --> BS["storage/browserStore"]
 ```
 
-テキストでの代わり：`CalendarScreen` が `WeekdayCalendar`・`TypeEditor`・`PrintPanel` と、`GarbageCatalog`・`WeeklyArrangement`・`PrintSheetModel`・`SettingsStorage`・`Localization` を使う。`WeekdayCalendar` は `WeeklyArrangement` と `messages`、`TypeEditor` は `editorDraft` を使う。`GarbageCatalog` は `validateDraft`・`parseGarbageTypes`・`defaults` を使い、型はどれも `types` から取る。`SettingsStorage` は `browserStore` と `log` を使う。ファイルの循環の参照はありません。
+テキストでの代わり：`CalendarScreen` が `WeekdayCalendar`・`AddTypeButton`・`TypeEditor`・`PrintPanel`・`PrintSheet` と、`GarbageCatalog`・`WeeklyArrangement`・`PrintSheetModel`・`SettingsStorage`・`Localization` を使う。`WeekdayCalendar` と `PrintSheet` はどちらも `TypeBadge`（中で `TypeDot`）を使い、`WeeklyArrangement` の曜日の名前を使う。`TypeBadge` は `WeeklyArrangement` の `spokenWeeks`・`weekdayLong` を使う。`AddTypeButton` は `messages` だけを使う。`TypeEditor` は `editorDraft` を使う。`GarbageCatalog` は `validateDraft`・`parseGarbageTypes`・`defaults` を使い、型はどれも `types` から取る。`SettingsStorage` は `browserStore` と `log` を使う。ファイルの循環の参照はありません。スタイルは `App` が `app.css` を1回取り込むだけで、部品ごとの CSS の取り込みはありません。
 
-## GOM-1 で影響を受ける依存
+## GOM-2 で影響を受ける依存
 
-追加ボタンの1つ化で触る見込みのある所と、その利用者です（部品ごとの詳細は `component-inventory.md`）。
+曜日カレンダーの並びを直すときに触る見込みのある所と、その利用者です（部品ごとの詳細は `component-inventory.md`）。
 
-| 変える所 | 使っている所 |
+| 変える見込みの所 | 使っている所・影響 |
 | --- | --- |
-| `WeekdayCalendar` の `onAdd`・`addState`・`AddButton`・`AddState` | `CalendarScreen`、`WeekdayCalendar.test.tsx` |
-| `CalendarScreen` の `openAdd`・`addState`・`EditTarget`・`FocusTarget`・`findFocusTarget` | `CalendarScreen.test.tsx`、`TypeEditor.test.tsx`（画面を描いて確かめる）、`e2e/u2-type-customization.spec.ts` |
-| `TypeEditor` の `mode: 'add'` の `weekday` | `CalendarScreen`、`TypeEditor.test.tsx` |
-| `editorDraft.createAddDraft(weekday)` | `TypeEditor`、`editorDraft.test.ts` |
-| `GarbageCatalog.canAddTo(weekday)` | `CalendarScreen`、`GarbageCatalog.test.ts` |
-| 文言 `calendar.add`・`calendar.addFull`・`calendar.addLimit`・`calendar.empty` | `WeekdayCalendar`、`CalendarScreen`、`messages.test.ts`（鍵の一覧） |
-| スタイル `.calendar-column__add`・`.add-button*` | `WeekdayCalendar` |
+| `app.css` の `.calendar-grid`・`.calendar-column`（768px 未満と以上の両方） | `WeekdayCalendar` だけ。768px 未満の縦7行の見た目と、e2e の「流れ2」（`e2e/u1-walking-skeleton.spec.ts`：列の x・y の比較、横にはみ出さない、名前が切れない）を保つ |
+| `app.css` の `.type-badge`・`.week-mark`・`.type-badge__body` | `WeekdayCalendar` と `PrintSheet`（印刷）の両方。印刷用は `.print-sheet .type-badge` などで上書きしている。印刷の1ページに収まる確かめ（`e2e/u1-walking-skeleton.spec.ts`・`e2e/u4-print-finish.spec.ts`）と、バッジの 44px 以上（`e2e/u3-language-and-safety.spec.ts`）を保つ |
+| `TypeBadge` の `BadgeContent` のマークアップ（週の印の置き方を変える場合） | `WeekdayCalendar`、`PrintSheet`、`TypeBadge.test.tsx`（印・名前・読み上げ名）。読み上げ名（`badge.label`）は変えない前提 |
+| `WeekdayCalendar` のマークアップ（列をまたいで行をそろえる作りに変える場合） | `CalendarScreen`（`findFocusTarget` が `calendar-column-<曜日>` の中のバッジを探す）、`WeekdayCalendar.test.tsx`、e2e の `calendar-column-<曜日>` を使う所（u1〜u3） |
+| `WeeklyArrangement.arrange` の出力（行の情報を足す場合） | `CalendarScreen`、`PrintSheet`、`WeeklyArrangement.test.ts` |
+
+## GOM-1 で変わった依存（記録）
+
+- `WeekdayCalendar` の `onAdd`・`addState`・`AddButton`・`AddState` はなくなり、`CalendarScreen` から `AddTypeButton` を直接使う。
+- `GarbageCatalog.canAddTo(weekday)` → `canAdd()`、`editorDraft.createAddDraft(weekday)` → `createAddDraft()`、`TypeEditor` の add の `weekday` はなくなった。
+- 文言 `calendar.addFull` はなくなり、`calendar.add`・`calendar.empty` の文が変わった。
+- スタイル `.calendar-column__add`・`.add-button*` は `.add-type*` に替わった。

@@ -3,71 +3,55 @@
 ## Run Record
 
 - Date: 2027-01-01
-- Commit: 8a5bd2e988776160376d0e82cb8070ca22457ed3
+- Commit: 53d352b7311f85b0653a0f823a457504d495b511
 
-この実行は、作業 `single-add-button`（GOM-1「ごみ追加ボタンは各日にちではなく、追加ボタンを曜日カレンダーと印刷の間に１つだけ用意する」）のための、リポジトリ `gominohi` の初回の全体スキャンです（ストアは NO_STORE）。深さは Minimal です。スキャンの範囲（深く読んだ所・目を通しただけの所・開かなかった所）は、記録の `inception/reverse-engineering/developer-scan.md` の「Scan Coverage」にあります。ビルドの出力・依存部品・テストの出力（`node_modules/`・`dist/`・`coverage/`・`test-results/`）と AI-DLC 自体の導入物は開いていません。テストやビルドは動かしていません。
+この実行は、作業 `top-align-cells`（GOM-2「曜日カレンダー内のゴミ表示エリアは、縦軸にTOPにアラインを揃える。第◯週があると日にちごとで横軸でもずれてしまうので、揃えたい。」）のための、リポジトリ `gominohi` の絞ったスキャン（Focused scan）です。スナップショットの範囲は `src/ui`・`src/styles`・`src/domain`・`e2e` で、その中の曜日カレンダーの表示（マークアップとスタイル）と GOM-1 の変更を中心に読みました。深さは Minimal です。
+
+前のストア（作業 `single-add-button` の全体スキャン、コミット `8a5bd2e`、`kind: full`）は GOM-1 でコードが変わったため STALE でした。決まりに従い、この実行で深く読んだ所だけを `analyzed` に記録し、前のストアの `analyzed.paths`（`./`）は `shallow.paths` に下げています。前の文書のうち今回の範囲の外の記述は残し、GOM-1 の差分で変わった所だけを直しています。
+
+スキャンの範囲（深く読んだ所・目を通しただけの所・開かなかった所）は、記録の `inception/reverse-engineering/developer-scan.md` の「Scan Coverage」にあります。ビルドの出力・依存部品・テストの出力（`node_modules/`・`dist/`・`coverage/`・`test-results/`）と AI-DLC 自体の導入物は開いていません。テストやビルドは動かしていません。
 
 ## Scope of Analysis
 
 ```yaml
 scope_version: 1
-kind: full
-intent: single-add-button
-fingerprint: e97ae5691500dda5edd3568c024dd479a3fba02a
+kind: partial
+intent: top-align-cells
+fingerprint: cd32371125b575af18632a1ff6d17a135adc28eb
 analyzed:
   paths:
-    - ./
+    - src/ui/WeekdayCalendar.tsx
+    - src/ui/WeekdayCalendar.test.tsx
+    - src/ui/TypeBadge.tsx
+    - src/ui/TypeBadge.test.tsx
+    - src/ui/TypeDot.tsx
+    - src/ui/AddTypeButton.tsx
+    - src/ui/AddTypeButton.test.tsx
+    - src/ui/PrintSheet.tsx
+    - src/styles/app.css
+    - src/domain/WeeklyArrangement.ts
+    - src/domain/model/defaults.ts
   components:
-    - main
-    - App
-    - CalendarScreen
     - WeekdayCalendar
     - TypeBadge
     - TypeDot
-    - TypeEditor
-    - NameInput
-    - IconPicker
-    - ColorPicker
-    - ScheduleInput
-    - ModalFrame
-    - ConfirmDialog
-    - PrintPanel
-    - TitleInput
-    - MobilePrintHint
+    - AddTypeButton
     - PrintSheet
-    - NoticeList
-    - NoticeCard
-    - SavedToast
-    - LanguageSwitch
-    - ResetButton
-    - ErrorBoundary
-    - useRovingRadio
-    - browserLanguages
-    - globalErrors
-    - GarbageCatalog
     - WeeklyArrangement
-    - PrintSheetModel
-    - editorDraft
-    - printTitle
-    - model
-    - SettingsStorage
-    - browserStore
-    - Localization
-    - messages
-    - detectLanguage
-    - log
     - app.css
-    - serve-dist
-    - check-bundle-size
-    - post-deploy-check
-    - CI
 shallow:
   paths:
-    - src/domain/model/__fixtures__/
-    - src/storage/__fixtures__/
-    - src/lint/
+    - ./
+    - src/ui/CalendarScreen.tsx
+    - src/ui/TypeEditor.tsx
+    - src/ui/
+    - src/domain/GarbageCatalog.ts
+    - src/domain/editorDraft.ts
+    - src/domain/model/types.ts
+    - src/i18n/messages.ts
     - e2e/u1-walking-skeleton.spec.ts
+    - e2e/u2-type-customization.spec.ts
     - e2e/u3-language-and-safety.spec.ts
     - e2e/u4-print-finish.spec.ts
-    - LICENSE
+    - playwright.config.ts
 ```

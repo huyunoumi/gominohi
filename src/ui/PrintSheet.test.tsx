@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { arrange } from '../domain/WeeklyArrangement';
 import { defaultTypesForTest } from '../domain/model/__fixtures__/garbageTypes';
-import { WEEKDAYS, type GarbageType } from '../domain/model/types';
+import { WEEKDAYS, type GarbageType, type Weekday } from '../domain/model/types';
 import { createMemoryStore } from '../storage/__fixtures__/stores';
 import { PrintSheet } from './PrintSheet';
 import { messageText } from '../i18n/messages';
@@ -21,6 +21,92 @@ function fullData(): GarbageType[] {
     })),
   );
 }
+
+/** 指定した曜日だけに毎週出す種類（名前は id と同じ）。並びは渡した順。 */
+function typesOn(spec: readonly (readonly [string, Weekday])[]): GarbageType[] {
+  return spec.map(([id, weekday], addedOrder) => ({
+    id,
+    name: id,
+    icon: 'paper' as const,
+    color: 'gray' as const,
+    rule: { weekdays: [weekday], frequency: 'every' as const },
+    addedOrder,
+  }));
+}
+
+/** 本体（tbody）の各行の、月〜日のセルの文字（なければ空文字）。 */
+function bodyRows(): string[][] {
+  const body = screen.getByTestId('print-sheet').querySelector('tbody');
+  if (body === null) throw new Error('tbody がない');
+  return within(body)
+    .getAllByRole('row')
+    .map((row) =>
+      within(row)
+        .getAllByRole('cell')
+        .map(
+          (cell) => cell.querySelector('.type-badge__name, .print-sheet__none')?.textContent ?? cell.textContent ?? '',
+        ),
+    );
+}
+
+describe('PrintSheet — ゴミの順番ごとの行（GOM-2、FR2.3（変更））', () => {
+  it('行の数は一番多い曜日のゴミの数で、n 行目には各曜日の n 番目が入り、ない曜日のセルは空', () => {
+    const types = typesOn([
+      ['火1', 'tue'],
+      ['金1', 'fri'],
+      ['火2', 'tue'],
+      ['金2', 'fri'],
+      ['金3', 'fri'],
+      ['月1', 'mon'],
+    ]);
+    render(<PrintSheet columns={arrange(types, 'ja')} title="" siteUrl="" language="ja" />);
+    expect(bodyRows()).toEqual([
+      ['月1', '火1', 'なし', 'なし', '金1', 'なし', 'なし'],
+      ['', '火2', '', '', '金2', '', ''],
+      ['', '', '', '', '金3', '', ''],
+    ]);
+  });
+
+  it('空のセルには何も置かない（「なし」は1行目だけ）', () => {
+    render(
+      <PrintSheet
+        columns={arrange(
+          typesOn([
+            ['水1', 'wed'],
+            ['水2', 'wed'],
+          ]),
+          'ja',
+        )}
+        title=""
+        siteUrl=""
+        language="ja"
+      />,
+    );
+    const body = screen.getByTestId('print-sheet').querySelector('tbody');
+    if (body === null) throw new Error('tbody がない');
+    const secondRow = within(body).getAllByRole('row')[1];
+    if (secondRow === undefined) throw new Error('2行目がない');
+    const secondRowCells = within(secondRow).getAllByRole('cell');
+    expect(secondRowCells).toHaveLength(7);
+    secondRowCells.forEach((cell, index) => {
+      if (index === 2) return;
+      expect(cell).toBeEmptyDOMElement();
+    });
+    expect(within(body).getAllByText('なし')).toHaveLength(6);
+  });
+
+  it('どの曜日にもゴミがないときは1行で、すべて「なし」', () => {
+    render(<PrintSheet columns={arrange([], 'ja')} title="" siteUrl="" language="ja" />);
+    expect(bodyRows()).toEqual([['なし', 'なし', 'なし', 'なし', 'なし', 'なし', 'なし']]);
+  });
+
+  it('上限のデータ（どの曜日にも5種類）では5行', () => {
+    render(<PrintSheet columns={arrange(fullData(), 'ja')} title="" siteUrl="" language="ja" />);
+    const rows = bodyRows();
+    expect(rows).toHaveLength(5);
+    expect(rows.every((row) => row.length === 7 && row.every((text) => text.length > 0))).toBe(true);
+  });
+});
 
 describe('PrintPanel と PrintSheet', () => {
   it('印刷ボタンでブラウザの印刷機能を呼ぶ', async () => {

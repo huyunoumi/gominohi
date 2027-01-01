@@ -12,6 +12,24 @@ interface PrintSheetProps {
   language: Language;
 }
 
+/** 本体の行の番号（0 から）。行の数は一番多い曜日のゴミの数で、最低1行（GOM-2：n 番目のゴミを曜日をまたいで同じ行に並べる）。 */
+function rowIndexes(columns: readonly WeekdayColumn[]): number[] {
+  const rowCount = Math.max(1, ...columns.map((column) => column.items.length));
+  return Array.from({ length: rowCount }, (_, index) => index);
+}
+
+/** n 行目のセルの中身：その曜日の n 番目のゴミ。ゴミのない曜日は1行目に「なし」、それ以外は空。 */
+function PrintCell({ column, index, language }: { column: WeekdayColumn; index: number; language: Language }) {
+  const item = column.items[index];
+  if (item !== undefined) {
+    return <TypeBadge item={item} weekday={column.weekday} weeks={[]} language={language} variant="print" />;
+  }
+  if (index === 0) {
+    return <span className="print-sheet__none">{messageText(language, 'calendar.none')}</span>;
+  }
+  return null;
+}
+
 export function PrintSheet({ columns, title, siteUrl, language }: PrintSheetProps) {
   const serviceName = messageText(language, 'app.title');
   const heading = title.length > 0 ? title : serviceName;
@@ -32,26 +50,15 @@ export function PrintSheet({ columns, title, siteUrl, language }: PrintSheetProp
           </tr>
         </thead>
         <tbody>
-          <tr>
-            {columns.map((column) => (
-              <td key={column.weekday}>
-                {column.items.length === 0 ? (
-                  <span className="print-sheet__none">{messageText(language, 'calendar.none')}</span>
-                ) : (
-                  column.items.map((item) => (
-                    <TypeBadge
-                      key={item.typeId}
-                      item={item}
-                      weekday={column.weekday}
-                      weeks={[]}
-                      language={language}
-                      variant="print"
-                    />
-                  ))
-                )}
-              </td>
-            ))}
-          </tr>
+          {rowIndexes(columns).map((index) => (
+            <tr key={index}>
+              {columns.map((column) => (
+                <td key={column.weekday}>
+                  <PrintCell column={column} index={index} language={language} />
+                </td>
+              ))}
+            </tr>
+          ))}
         </tbody>
       </table>
       <p className="print-sheet__footer" data-testid="print-footer">
