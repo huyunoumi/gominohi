@@ -48,7 +48,7 @@
 - 書くときは、読み込んだときの知らない項目（最上位・種類の中・`rule` の中・`notices` の項目）を書き戻す。
 - 版を上げるときの変換の表 `MIGRATIONS` は、まだ空です。
 
-GOM-1 はこの形を変えない見込みです。
+GOM-1 はこの形を変えていません。GOM-2（見た目だけ）も変えない見込みです。
 
 ## 決まりの層の窓口
 
@@ -58,7 +58,7 @@ GOM-1 はこの形を変えない見込みです。
 | --- | --- | --- |
 | `list()` | `GarbageType[]` | 追加した順の写し |
 | `limits()` | `CatalogLimits` | 件数・上限（20・5）・曜日ごとの件数 |
-| `canAddTo(weekday)` | `Result` | 20件なら `TYPE_LIMIT`、その曜日が5件なら `WEEKDAY_FULL`。今は曜日の［＋］を押せるかの判断にだけ使う |
+| `canAdd()` | `Result` | 追加の画面を開けるか。種類が20なら `TYPE_LIMIT`。曜日のいっぱいは保存のときに確かめる（GOM-1 で `canAddTo(weekday)` から変わった） |
 | `validate(draft, editingId?)` | `Result` | `validateDraft` を呼ぶ |
 | `add(draft)` | `Result<string>` | 確かめて足し、新しい id を返す |
 | `update(id, draft)` | `Result` | 確かめて置き換える（追加した順は変えない） |
@@ -70,22 +70,38 @@ GOM-1 はこの形を変えない見込みです。
 
 確かめの順（`VALIDATION_ORDER`）：`TYPE_LIMIT` → `NAME_EMPTY` → `NAME_TOO_LONG` → `ICON_UNKNOWN` → `COLOR_UNKNOWN` → `WEEKDAY_NONE` → `RULE_MIXED` → `WEEK_NONE` → `WEEK_OUT_OF_RANGE` → `WEEKDAY_FULL`。最初の記号を `code`、すべてを `codes` に入れ、`WEEKDAY_FULL` のときは `params.weekdays` にいっぱいの曜日を入れます。保存・読み込みの記号（`STORAGE_UNAVAILABLE`、`WRITE_FAILED`、`DATA_UNPARSABLE`、`VERSION_UNKNOWN`、`SHAPE_INVALID`、`CONTENT_INVALID`、`NEWER_VERSION_READ_ONLY`）もここにあり、画面の文は `messages.ts` の `error.<記号>` です。
 
+### `WeeklyArrangement`（`src/domain/WeeklyArrangement.ts`）
+
+| 関数 | 返り値 | 内容 |
+| --- | --- | --- |
+| `arrange(types, language)` | `WeekdayColumn[]` | 月〜日の7列。列の中は `addedOrder` の順。各 `WeekdayItem` は `typeId`・`name`・`icon`・`color`・`weekMark`（53〜67行） |
+| `weekMark(weeks, language)` | `string \| null` | 第N週の印（例：「[第2・4週]」、英語「[2nd & 4th]」）。毎週なら `null`。1〜5の外の週は捨てる |
+| `spokenWeeks(weeks, language)` | `string` | 読み上げ用の週（例：「第2・第4週、」）。毎週なら空 |
+| `describeRule(rule, language)` | `string` | ルールの表示文（「毎週 月・水・金曜日」「[第2・4週] 金曜日」） |
+| `confirmationText(rule, language)` | `string` | 編集画面の確認の文 |
+| `weekdayShort`・`weekdayLong` | `string` | 曜日の短い名前（「月」）と長い名前（「月曜日」） |
+
+`WeekdayItem` と `WeekdayColumn` の型は `src/domain/model/types.ts`（97〜108行）。列をまたいだ行の情報（n 番目のゴミなど）は持っていません。
+
 ### そのほかの窓口
 
 | 窓口 | 主な関数 |
 | --- | --- |
-| `WeeklyArrangement.ts` | `arrange(types, language)` → 7曜日の列、`weekMark`、`spokenWeeks`、`describeRule`、`confirmationText`、`weekdayShort`、`weekdayLong` |
-| `editorDraft.ts` | `createAddDraft(weekday)`（**曜日を1つ選んだ状態**で始める）、`createEditDraft(type)`、`setFrequency`、`toggleWeek`、`toggleWeekday`、`toGarbageTypeDraft`、`isDraftDirty` |
+| `editorDraft.ts` | `createAddDraft()`（**曜日を選ばない状態**で始める。GOM-1）、`createEditDraft(type)`、`setFrequency`、`toggleWeek`、`toggleWeekday`、`toGarbageTypeDraft`、`isDraftDirty` |
 | `PrintSheetModel.ts` | `title()`、`revision()`、`setTitle()`、`clearTitle()`、`loadSection()`、`print()` |
 | `SettingsStorage.ts` | `load()`、`register()`、`save(section, value)`、`saveAll()`、`reportUnreadable()`、`status()` |
 | `Localization.ts` | `current()`、`setLanguage()`、`text()`、`messageFor(code, params)`、`defaultTypeNames()`、`loadSection()`、`sectionValue()` |
 
-## 画面の部品の窓口（GOM-1 に関係するもの）
+## 画面の部品の窓口（曜日カレンダーと追加に関係するもの）
 
 | 部品 | props | 備考 |
 | --- | --- | --- |
-| `WeekdayCalendar` | `columns`、`language`、`types?`、`onEdit(typeId, weekday)`、`onAdd?(weekday)`、`addState?(weekday) → 'ok' \| 'limit' \| 'full'` | `onAdd` を渡すと各曜日に［＋］（`data-testid="add-<曜日>"`）を出す。`AddState` 型を export |
-| `TypeEditor` | `{ mode: 'add'; weekday }` か `{ mode: 'edit'; type; weekday? }`、`language`、`onSave(draft)`、`onDelete?(id)`、`messageFor`、`onClose` | add は曜日が必須 |
+| `WeekdayCalendar` | `columns`、`language`、`types?`、`onEdit(typeId, weekday)` | `section.card.calendar`（`data-testid="weekday-calendar"`、見出し h2「曜日カレンダー」）。各列は `div.calendar-column`（`role="group"`、`data-testid="calendar-column-<曜日>"`）。GOM-1 で `onAdd`・`addState` と `AddState` の export はなくなった |
+| `TypeBadge` | `item`、`weekday`、`weeks`、`language`、`variant?: 'screen' \| 'print'`、`onEdit?` | 画面では `button.type-badge`（`data-testid="type-badge-<id>"`、`data-type-id`、読み上げ名 `badge.label`）、印刷または `onEdit` なしでは `div.type-badge.type-badge--print`。中身は共通の `BadgeContent`（週の印 → 色の丸＋名前） |
+| `TypeDot` | `icon`、`color` | `span.type-dot.type-dot--<色>`（28px の丸）。線画は 18px の svg、絵文字は `span.type-dot__emoji` |
+| `AddTypeButton` | `language`、`disabled`、`onAdd()` | `div.add-type` の中に `button.button.add-type__button`（`data-testid="add-type"`、読み上げ名「ゴミの種類を追加」）。`disabled` のときは理由 `span#add-type-reason`（`data-testid="add-type-reason"`、「種類は20までです」）を `aria-describedby` で結ぶ |
+| `PrintSheet` | `columns`、`title`、`siteUrl`、`language` | 印刷用の `table.print-sheet__table`（見出しの行に曜日、本体の1行に7つの `td`）。バッジは `variant="print"` |
+| `TypeEditor` | `{ mode: 'add' }` か `{ mode: 'edit'; type }`、`language`、`onSave(draft)`、`onDelete?(id)`、`messageFor`、`onClose` | GOM-1 で add の `weekday` はなくなった |
 | `PrintPanel` | `language`、`title`、`titleRevision`、`onSaveTitle(text) → SaveTitleOutcome`、`onPrint` | `section.card.print-panel`、見出し「印刷」 |
 | `CalendarScreen` | `store`、`siteUrl`、`browserLanguages?` | 画面全体 |
 

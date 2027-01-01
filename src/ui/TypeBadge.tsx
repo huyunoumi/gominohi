@@ -1,4 +1,5 @@
-// 種類のバッジ（BR3.4）：週の印（あれば）＋色の丸の上のアイコン＋名前。どれも省かない。
+// 種類のバッジ（BR3.4）：色の丸の上のアイコン＋名前、その下に週の印。どれも省かない。
+// 週の印がない種類にも、同じ高さの見えない空き（読み上げない）を置き、バッジの高さをそろえる（GOM-2）。
 import { spokenWeeks, weekdayLong } from '../domain/WeeklyArrangement';
 import type { Weekday, WeekdayItem } from '../domain/model/types';
 import { messageText, type Language } from '../i18n/messages';
@@ -17,11 +18,15 @@ interface TypeBadgeProps {
 function BadgeContent({ item }: { item: WeekdayItem }) {
   return (
     <>
-      {item.weekMark !== null && <span className="week-mark">{item.weekMark}</span>}
       <span className="type-badge__body">
         <TypeDot icon={item.icon} color={item.color} />
         <span className="type-badge__name">{item.name}</span>
       </span>
+      {item.weekMark !== null ? (
+        <span className="week-mark">{item.weekMark}</span>
+      ) : (
+        <span className="week-mark week-mark--empty" aria-hidden="true" />
+      )}
     </>
   );
 }

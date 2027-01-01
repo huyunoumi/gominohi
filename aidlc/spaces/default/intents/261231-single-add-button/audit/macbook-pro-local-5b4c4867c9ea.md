@@ -1475,3 +1475,37 @@
 **Questions Digest**: {"file":"aidlc/spaces/default/intents/261231-single-add-button/operation/deployment-pipeline/deployment-pipeline-questions.md","entries":{"Q1":"283b3f862cdf7410","Q2":"8545cd2104a7b45a","Q3":"1a5ca76701f96daa","Q4":"3c7a0d3992cc53a0","Q5":"7cc7f6609c3f4250"}}
 
 ---
+
+## Human Turn
+**Timestamp**: 2027-01-01T00:06:56Z
+**Event**: HUMAN_TURN
+**Session**: 4050b08e-a746-44e3-9cf1-17201aa8bdf2
+**Origin**: person
+**Source**: typed
+**Reply**: command
+**Message Id**: 7658e046
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261231-single-add-button/operation/deployment-pipeline/deployment-pipeline-questions.md","entries":{"Q1":"283b3f862cdf7410","Q2":"8545cd2104a7b45a","Q3":"1a5ca76701f96daa","Q4":"3c7a0d3992cc53a0","Q5":"7cc7f6609c3f4250"}}
+
+---
+
+## Human Turn
+**Timestamp**: 2027-01-01T00:11:43Z
+**Event**: HUMAN_TURN
+**Session**: 4050b08e-a746-44e3-9cf1-17201aa8bdf2
+**Origin**: person
+**Source**: picker
+**Picked**: ["Yes, express で始める (Recommended)"]
+**Message Id**: 08c73f94
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261231-single-add-button/operation/deployment-pipeline/deployment-pipeline-questions.md","entries":{"Q1":"283b3f862cdf7410","Q2":"8545cd2104a7b45a","Q3":"1a5ca76701f96daa","Q4":"3c7a0d3992cc53a0","Q5":"7cc7f6609c3f4250"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2027-01-01T00:11:43Z
+**Event**: QUESTION_REPLIED
+**Session**: 4050b08e-a746-44e3-9cf1-17201aa8bdf2
+**Question**: GOM-2（曜日カレンダーのゴミの表示を上にそろえ、第◯週の有無で横の並びがずれるのを直す）を、新しい作業として始めますか？GOM-1 は本番に公開する手前で止めたまま残します。画面の見た目だけの小さな直しなので、進め方は express（少ない段階で進める）にするのがよいと考えます。
+**Reply**: Yes, express で始める (Recommended)
+**Options**: ["Yes, express で始める (Recommended)","Yes, feature で始める","いいえ"]
+
+---

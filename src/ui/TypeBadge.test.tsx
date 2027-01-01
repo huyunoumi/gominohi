@@ -65,6 +65,60 @@ describe('TypeBadge', () => {
   });
 });
 
+describe('TypeBadge — 並びと空き（GOM-2）', () => {
+  /** 名前（.type-badge__body）が週の印より前に並ぶか（DOM の順番）。 */
+  function isBodyBeforeMark(root: Element): boolean {
+    const body = root.querySelector('.type-badge__body');
+    const mark = root.querySelector('.week-mark');
+    if (body === null || mark === null) throw new Error('名前か週の印が見つからない');
+    return (body.compareDocumentPosition(mark) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+  }
+
+  it('印のある種類は、週の印を名前の後に並べる（FR2.2）', () => {
+    render(<TypeBadge item={item()} weekday="fri" weeks={[2, 4]} language="ja" onEdit={vi.fn()} />);
+    const badge = screen.getByTestId('type-badge-non-burnable');
+    expect(badge.querySelector('.type-badge__body .type-badge__name')).toHaveTextContent('燃えないゴミ');
+    expect(isBodyBeforeMark(badge)).toBe(true);
+    expect(badge.querySelector('.week-mark--empty')).toBeNull();
+  });
+
+  it('印のない種類にも、印と同じ場所に読み上げない空きを置く（FR2.1・FR2.2・NFR2）', () => {
+    render(<TypeBadge item={item({ weekMark: null })} weekday="fri" weeks={[]} language="ja" onEdit={vi.fn()} />);
+    const badge = screen.getByTestId('type-badge-non-burnable');
+    const spacer = badge.querySelector('.week-mark.week-mark--empty');
+    expect(spacer).not.toBeNull();
+    expect(spacer).toHaveAttribute('aria-hidden', 'true');
+    expect(spacer?.textContent).toBe('');
+    expect(isBodyBeforeMark(badge)).toBe(true);
+  });
+
+  it('読み上げの名前は今と同じ（空きを足しても変わらない：NFR2）', () => {
+    render(<TypeBadge item={item({ weekMark: null })} weekday="fri" weeks={[]} language="ja" onEdit={vi.fn()} />);
+    expect(screen.getByTestId('type-badge-non-burnable')).toHaveAccessibleName('金曜日、燃えないゴミ、編集する');
+  });
+
+  it('印刷用でも、印は名前の後に並び、印のない種類には空きを置く（FR3.1）', () => {
+    const { container } = render(
+      <>
+        <TypeBadge item={item()} weekday="fri" weeks={[]} language="ja" variant="print" />
+        <TypeBadge
+          item={item({ typeId: 'burnable', weekMark: null })}
+          weekday="fri"
+          weeks={[]}
+          language="ja"
+          variant="print"
+        />
+      </>,
+    );
+    const [marked, unmarked] = [...container.querySelectorAll('.type-badge--print')];
+    if (marked === undefined || unmarked === undefined) throw new Error('印刷用のバッジが2つない');
+    expect(isBodyBeforeMark(marked)).toBe(true);
+    expect(marked.querySelector('.week-mark--empty')).toBeNull();
+    expect(unmarked.querySelector('.week-mark.week-mark--empty')).toHaveAttribute('aria-hidden', 'true');
+    expect(isBodyBeforeMark(unmarked)).toBe(true);
+  });
+});
+
 describe('TypeBadge — 絵文字', () => {
   it('絵文字の記号なら色の丸の上に絵文字を出し、読み上げない（名前と週は読む）', () => {
     render(
