@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fail, ok, type Result } from '../domain/model/types';
 import { PrintPanel } from './PrintPanel';
@@ -172,5 +172,32 @@ describe('PrintPanel（タイトルの自動の保存と印刷、BR1.3・BR1.6�
   it('スマートフォン向けの案内を描く', () => {
     setup();
     expect(screen.getByTestId('print-mobile-hint')).toBeInTheDocument();
+  });
+});
+
+describe('PrintPanel の見出し（GOM-4）', () => {
+  const JA_TITLE = 'タイトル（任意・30文字まで）';
+  const EN_TITLE = 'Title (optional, up to 30 characters)';
+
+  it('領域の見出しが「タイトル（任意・30文字まで）」で、カードの中でその文字は1回だけ（FR2.1・FR3.1）', () => {
+    setup();
+    const region = screen.getByRole('region', { name: JA_TITLE });
+    expect(within(region).getByRole('heading', { level: 2 })).toHaveTextContent(JA_TITLE);
+    expect(within(region).getAllByText(JA_TITLE)).toHaveLength(1);
+    expect(within(region).queryByText('印刷')).toBeNull();
+  });
+
+  it('タイトル欄は、見出しと同じ名前で見つかる（FR3.2・NFR1）', () => {
+    setup();
+    const region = screen.getByRole('region', { name: JA_TITLE });
+    expect(within(region).getByRole('textbox', { name: JA_TITLE })).toBe(screen.getByTestId('title-input'));
+  });
+
+  it('英語の画面でも、見出しと欄の名前が "Title (optional, up to 30 characters)" になる（FR2.1・FR3.2）', () => {
+    render(<PrintPanel language="en" title="" titleRevision={0} onSaveTitle={vi.fn()} onPrint={vi.fn()} />);
+    const region = screen.getByRole('region', { name: EN_TITLE });
+    expect(within(region).getByRole('heading', { level: 2 })).toHaveTextContent(EN_TITLE);
+    expect(within(region).getAllByText(EN_TITLE)).toHaveLength(1);
+    expect(within(region).getByRole('textbox', { name: EN_TITLE })).toBe(screen.getByTestId('title-input'));
   });
 });

@@ -1,5 +1,6 @@
 // 曜日カレンダー：月〜日の7曜日（BR3.1、BR6.1）。幅 768px での並びの切り替えはスタイルで行う。
 // 種類の追加のボタンは列の中に置かず、画面に1つだけ置く（GOM-1：AddTypeButton）。
+// 領域の見える見出しは置かず、見えない名前（aria-label）だけを付ける。曜日の見出しは h2（GOM-4）。
 import { weekdayShort } from '../domain/WeeklyArrangement';
 import type { GarbageType, Weekday, WeekdayColumn } from '../domain/model/types';
 import { messageText, type Language } from '../i18n/messages';
@@ -20,8 +21,11 @@ function weeksOf(types: readonly GarbageType[] | undefined, typeId: string): num
 
 export function WeekdayCalendar({ columns, language, types, onEdit }: WeekdayCalendarProps) {
   return (
-    <section className="card calendar" aria-labelledby="calendar-heading" data-testid="weekday-calendar">
-      <h2 id="calendar-heading">{messageText(language, 'calendar.heading')}</h2>
+    <section
+      className="card calendar"
+      aria-label={messageText(language, 'calendar.heading')}
+      data-testid="weekday-calendar"
+    >
       <div className="calendar-grid">
         {columns.map((column) => (
           <div
@@ -31,9 +35,9 @@ export function WeekdayCalendar({ columns, language, types, onEdit }: WeekdayCal
             role="group"
             aria-labelledby={`calendar-day-${column.weekday}`}
           >
-            <h3 id={`calendar-day-${column.weekday}`} className="calendar-column__day">
+            <h2 id={`calendar-day-${column.weekday}`} className="calendar-column__day">
               {weekdayShort(language, column.weekday)}
-            </h3>
+            </h2>
             {column.items.length === 0 ? (
               <p className="calendar-column__none">{messageText(language, 'calendar.none')}</p>
             ) : (

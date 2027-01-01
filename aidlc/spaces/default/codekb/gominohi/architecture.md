@@ -79,36 +79,67 @@ flowchart TD
 
 テキストでの代わり：画面用の `.screen-only` の中は、見出しと言語の切り替え → お知らせ → `main.app__main`。`main` の中は上から、種類が0件の案内（`empty-notice`）、20種類の知らせ（`limit-notice`）、曜日カレンダー（`WeekdayCalendar`）、「ゴミの種類を追加」のボタン（`AddTypeButton`、GOM-1）、印刷（`PrintPanel`）、最初の状態に戻す（`ResetButton`）。印刷用の `.print-only` には `PrintSheet` だけがあり、`@media print` で `.screen-only` は隠れる（`app.css` 909〜920行）。
 
-### 曜日カレンダーの並び（GOM-2 の場所）
+### 曜日カレンダーの並び（GOM-2 のあと）
 
-`WeekdayCalendar` のマークアップ（`src/ui/WeekdayCalendar.tsx` 21〜59行）と、効いているスタイル（`src/styles/app.css`）：
+`WeekdayCalendar` のマークアップ（`src/ui/WeekdayCalendar.tsx` 21〜59行。GOM-2 でマークアップは変わっていない）と、効いているスタイル（`src/styles/app.css`）：
 
 ```mermaid
 flowchart TD
-  S["section.card.calendar"] --> H2["h2 曜日カレンダー"]
-  S --> G["div.calendar-grid (grid)"]
-  G --> C["div.calendar-column x7 (grid, align-items start, no align-content)"]
+  S["section.card.calendar (aria-labelledby calendar-heading)"] --> H2["h2#calendar-heading 曜日カレンダー"]
+  S --> G["div.calendar-grid (768px+: 7 cols, rows auto + 5)"]
+  G --> C["div.calendar-column x7 (768px+: span 6 rows, subgrid)"]
   C --> D["h3.calendar-column__day"]
-  C --> U["ul.calendar-column__items (grid, gap 4px)"]
+  C --> U["ul.calendar-column__items (768px+: rows 2 to 6, subgrid)"]
   C --> NONE["p.calendar-column__none (no items)"]
   U --> LI["li"]
-  LI --> B["button.type-badge (grid, gap 2px, min-height 44px)"]
-  B --> WM["span.week-mark (only nth rule)"]
-  B --> BODY["span.type-badge__body (flex): TypeDot + name"]
+  LI --> B["button.type-badge"]
+  B --> BODY["span.type-badge__body: TypeDot + name"]
+  B --> WM["span.week-mark or span.week-mark--empty"]
 ```
 
-テキストでの代わり：`section.card.calendar` の中に `h2` と `div.calendar-grid`。`calendar-grid` の中に7つの `div.calendar-column`。各列は `h3.calendar-column__day`（曜日名）と、ゴミがあれば `ul.calendar-column__items`、なければ `p.calendar-column__none`（「なし」）。`ul` の各 `li` に `button.type-badge`。バッジの中は、第N週のときだけ `span.week-mark`（例：「[第2・4週]」）が1行目に入り、その下に `span.type-badge__body`（色の丸 `TypeDot` と名前）。
+テキストでの代わり：`section.card.calendar` の中に `h2`（「曜日カレンダー」）と `div.calendar-grid`。7つの `div.calendar-column` は、それぞれ `h3.calendar-column__day` と、ゴミがあれば `ul.calendar-column__items`、なければ `p.calendar-column__none`。バッジの中は、上に `span.type-badge__body`（色の丸と名前）、下に `span.week-mark`（第N週のとき）か、同じ高さの見えない `span.week-mark--empty`（`aria-hidden`）。
 
 | 幅 | `.calendar-grid` | `.calendar-column` | 場所 |
 | --- | --- | --- | --- |
-| 768px 未満 | 1列（縦7行）、間 0 | `grid-template-columns: 48px 1fr`、`align-items: start`、上の線 | `app.css` 239〜253行 |
-| 768px 以上 | `repeat(7, minmax(0, 1fr))`、間 8px | `grid-template-columns: 1fr`（見出しとゴミが縦の2行）、左の線 | `app.css` 830〜855行 |
+| 768px 未満 | 1列（縦7行）、間 0 | `grid-template-columns: 48px 1fr`、`align-items: start`、上の線 | `app.css` 239〜274行 |
+| 768px 以上 | `repeat(7, minmax(0, 1fr))`、`grid-template-rows: auto repeat(5, auto)`、間 `0 8px` | `grid-row: span 6`、`grid-template-rows: subgrid`。`ul` は `grid-row: 2 / span 5` の subgrid。5 は `PER_WEEKDAY_MAX` | `app.css` 839〜885行付近 |
 
-GOM-2 のずれの見込み（ブラウザでは測っていない。根拠は記録の `inception/reverse-engineering/developer-scan.md` の Handoff Summary）：
+- 曜日をまたいで「n 番目のゴミ」が同じ行に並び、行の高さはその行で一番高いゴミに合う（GOM-2）。`WeekdayCalendar.test.tsx` が `app.css?raw` でこの指定を確かめ、`e2e/u5-alignment.spec.ts` が実ブラウザで位置を測る。
+- 印刷の `PrintSheet` は、本体をゴミの順番ごとの `tr` にした（`rowIndexes`・`PrintCell`）。
+- GOM-4 で `h2` を消しても、この並び（`calendar-grid` から下）には関わらない。`.card h2` の下の余白 8px がなくなる分だけ、カードの中の上の空きが変わる。
 
-- **縦（TOP にそろわない）**：768px 以上では7列が一番高い列の高さに伸びる（`.calendar-grid` の既定の stretch）。`.calendar-column` は grid で `align-content` を決めていないため、余った高さが「見出しの行」と「ゴミの行」に配られ、ゴミの少ない列ほどゴミの並びが下にずれる。768px 未満は各列が中身の高さなので起きない。
-- **横（第◯週の有無）**：週の印はバッジの中の別の行なので、印のあるバッジだけ高い。列をまたいで行をそろえる仕組み（共通の行・subgrid）がないので、同じ順番のゴミの高さが列ごとにずれる。名前が折り返して2行になったバッジも同じ理由でずれる。
-- **印刷**：`PrintSheet` の `<td>` は `vertical-align: top`（947〜952行）で縦はそろうが、同じバッジの中身を使うので横のずれは同じように起きる。
+### 見出しと読み上げ名（GOM-4 の場所）
+
+画面の見出しと、それに結び付いた読み上げ名（`src/ui/CalendarScreen.tsx` 364〜398行、`WeekdayCalendar.tsx` 23〜24行、`PrintPanel.tsx` 116〜117行、`TitleInput.tsx` 26〜58行）：
+
+```mermaid
+flowchart TD
+  H1["h1 app.title ゴミの日カレンダー"] --> CAL["section.card.calendar"]
+  H1 --> PP["section.card.print-panel"]
+  CAL -->|aria-labelledby| H2C["h2#calendar-heading calendar.heading 曜日カレンダー"]
+  CAL --> H3["h3.calendar-column__day x7 (group names)"]
+  PP -->|aria-labelledby| H2P["h2#print-heading print.heading 印刷"]
+  PP --> TI["div.title-input"]
+  TI --> LBL["label.title-input__label for input, print.titleLabel"]
+  TI --> IN["input#title-input (aria-describedby count)"]
+  TI --> CNT["span.title-input__count print.titleCount n/30"]
+  PP --> BTN["button print-button print.button"]
+  PP --> HINT["MobilePrintHint"]
+```
+
+テキストでの代わり：`h1`（サービス名）の下に、2つの `section`。曜日カレンダーの `section` は `aria-labelledby="calendar-heading"` で `h2`「曜日カレンダー」を名前にし、中の7列は `h3`（曜日名）を `role="group"` の名前にする。印刷の `section` は `aria-labelledby="print-heading"` で `h2`「印刷」を名前にし、中にタイトルの欄（`label` の「タイトル（任意・30文字まで）」が `htmlFor` で `input` の読み上げ名になり、文字数の `span` が `aria-describedby`）、印刷ボタン、スマートフォンの案内がある。
+
+GOM-4 の3つの見出しと、頼っているもの：
+
+| 見出し | 描く所 | 文言の鍵（ja / en） | 頼っているもの |
+| --- | --- | --- | --- |
+| 「曜日カレンダー」 | `WeekdayCalendar.tsx` 24行 `h2#calendar-heading` | `calendar.heading`（「曜日カレンダー」／"Weekly calendar"） | `section` の読み上げ名（`aria-labelledby`）。名前のない `section` は region の役割を持たなくなる。テストの `getByRole('region', { name: '曜日カレンダー' })`：`src/ui/__fixtures__/screen.tsx` の `calendarRegion`（多くの部品のテストが使う）、`WeekdayCalendar.test.tsx` 12・18行、`CalendarScreen.test.tsx` 76行と `EN_REGION`、`e2e/u1`・`u2`・`u3` の `column()`。見出しの階層のテスト（`CalendarScreen.test.tsx` 66〜79行：h1 の次に h3 が来ると落ちる） |
+| 「印刷」 | `PrintPanel.tsx` 117行 `h2#print-heading` | `print.heading`（「印刷」／"Print"） | `section` の読み上げ名。テストの `getByRole('region', { name: '印刷' })`：`CalendarScreen.test.tsx` 77・131行、`PrintSheet.test.tsx` 115行 |
+| 「タイトル（任意・30文字まで）」 | `TitleInput.tsx` 27〜29行 `label.title-input__label` | `print.titleLabel`（「タイトル（任意・30文字まで）」／"Title (optional, up to 30 characters)"） | 欄の読み上げ名（`label` と `htmlFor`）。テスト：`TitleInput.test.tsx` 28〜35・77〜80行の `getByLabelText`、`messages.test.ts` 172〜173行、`e2e/u4-print-finish.spec.ts` 76行の `getByLabel` |
+
+- 守ること：欄の読み上げ名（`label` を消すなら、`h2` を `aria-labelledby` で結ぶなどで名前を残す）、30文字の上限と文字数の表示（`TITLE_MAX_LENGTH`、`print.titleCount`）、印刷の見た目（`PrintPanel` は `@media print` で隠れるので、見出しを変えても印刷には出ない。印刷の見出しは `PrintSheet` の `print-title` で別物）、2つの領域が別であること（NFR4.2・BR6.3）。
+- 読み上げにだけ出す `.visually-hidden`（`app.css` 79〜89行）があり、`LanguageSwitch` のラベルで使っている。見た目の見出しを消して読み上げ名を残す手の前例になる。
+- 依頼の「３０」は全角、今の文言は半角の「30」。
 
 ### Data Flow
 
@@ -125,13 +156,14 @@ GOM-2 のずれの見込み（ブラウザでは測っていない。根拠は�
 - **印刷は同じページの別の領域**：`@media print` で画面用を隠し、一覧表だけを出す。印刷は押した操作の中で同期に行う（`flushSync` のあと `window.print()`）。
 - **CSP を厳しく**：`script-src 'self'`・`style-src 'self'`・`connect-src 'self'`。インラインのスタイル・スクリプトを使わない（`vite.config.ts` の `assetsInlineLimit: 0`）。見た目の直しは `app.css` のクラスで行い、`style` 属性は使わない前提。
 - **追加の入り口は1つ**（GOM-1）：「ゴミの種類を追加」のボタン（`AddTypeButton`）から、曜日を選ばない下書きで開く。押せないのは種類が20のときだけで、曜日のいっぱい（5種類）は保存のときに確かめる（`GarbageCatalog.canAdd()`、`validateDraft` の `WEEKDAY_FULL`）。
-- **曜日カレンダーは列ごとに独立した並び**：7列はそれぞれ自分の `ul` を持ち、列をまたいだ行（「n 番目のゴミ」）の概念はない。画面と印刷で同じ `TypeBadge` の中身を使う。
+- **曜日カレンダーは曜日をまたいで行を共有する**（GOM-2）：データ（`arrange`）は列ごとのままで、行をそろえるのはスタイル（768px 以上の subgrid）と印刷の表の行（`tr`）。画面と印刷で同じ `TypeBadge` の中身を使う。
+- **領域の名前は見える見出しから取る**：`section` は `aria-labelledby` で `h2` を指し、テストは領域の名前で部品を探す（GOM-4 で見出しを消すときに効く）。
 
 ### Improvement Opportunities
 
 - `CalendarScreen.tsx`（428行）が起動・保存・言語・お知らせ・編集の開閉・フォーカスの戻し先を全部持つ。起動の処理（`startUp` など）を別のファイルに出すと読みやすくなる。
 - `app.css`（1012行）が1ファイル。部品ごとの区切りはコメントだけ。
-- 曜日カレンダーの列の中の並びが、列の高さや週の印の有無で変わる（GOM-2 で直す所）。
+- 領域の名前が見える `h2` だけに頼っている。見出しを消すと領域とテストの探し方が同時に崩れる（GOM-4 で扱う所）。
 
 ## Interaction Diagrams
 
@@ -203,5 +235,7 @@ sequenceDiagram
   CS->>CS: flushSync で見出しを描き直す
   CS->>PSM: print()（window.print）
 ```
+
+タイトルの欄の読み上げ名は、今は `label`（「タイトル（任意・30文字まで）」）から来る（GOM-4 で変わる見込みの所）。
 
 テキストでの代わり：印刷ボタン → 未保存のタイトルを先に保存 → 見出しを同期に描き直す → `window.print()`。印刷の見た目では `.screen-only`（曜日カレンダーと追加ボタンを含む）は出ず、`PrintSheet` の表だけが出る。

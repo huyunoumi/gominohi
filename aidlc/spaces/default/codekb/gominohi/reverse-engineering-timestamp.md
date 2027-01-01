@@ -3,55 +3,65 @@
 ## Run Record
 
 - Date: 2027-01-01
-- Commit: 53d352b7311f85b0653a0f823a457504d495b511
+- Commit: 2ec7dbd66b0ef227663ec91625874afa2905749f
 
-この実行は、作業 `top-align-cells`（GOM-2「曜日カレンダー内のゴミ表示エリアは、縦軸にTOPにアラインを揃える。第◯週があると日にちごとで横軸でもずれてしまうので、揃えたい。」）のための、リポジトリ `gominohi` の絞ったスキャン（Focused scan）です。スナップショットの範囲は `src/ui`・`src/styles`・`src/domain`・`e2e` で、その中の曜日カレンダーの表示（マークアップとスタイル）と GOM-1 の変更を中心に読みました。深さは Minimal です。
+この実行は、作業 `header-cleanup`（GOM-4「曜日カレンダーというヘッダーは不要。印刷というヘッダーは「タイトル（任意・３０文字まで）」にし、今表示している「タイトル（任意・３０文字まで）」のヘッダーは不要にする」）のための、リポジトリ `gominohi` の絞ったスキャン（Focused scan）です。ブランチ `feature/top-align-cells` の上で読みました。深さは Minimal です。
 
-前のストア（作業 `single-add-button` の全体スキャン、コミット `8a5bd2e`、`kind: full`）は GOM-1 でコードが変わったため STALE でした。決まりに従い、この実行で深く読んだ所だけを `analyzed` に記録し、前のストアの `analyzed.paths`（`./`）は `shallow.paths` に下げています。前の文書のうち今回の範囲の外の記述は残し、GOM-1 の差分で変わった所だけを直しています。
+前のストア（作業 `top-align-cells`、コミット `53d352b`、`kind: partial`）は、GOM-2 でコードが変わったため STALE でした。決まりに従い、この実行で深く読んだ所だけを `analyzed` に記録し、前のストアの `analyzed.paths` は `shallow.paths` に下げています。前の文書のうち今回の範囲の外の記述は残し、3つの見出しの周りと、GOM-2 で変わった所（曜日カレンダーの subgrid、バッジの中の週の印の位置、印刷の表の行）を直しています。
 
-スキャンの範囲（深く読んだ所・目を通しただけの所・開かなかった所）は、記録の `inception/reverse-engineering/developer-scan.md` の「Scan Coverage」にあります。ビルドの出力・依存部品・テストの出力（`node_modules/`・`dist/`・`coverage/`・`test-results/`）と AI-DLC 自体の導入物は開いていません。テストやビルドは動かしていません。
+スキャンの範囲は、記録の `inception/reverse-engineering/developer-scan.md` の「Scan Coverage」にあります。`node_modules/`・`dist/`・`coverage/`・`test-results/`・`playwright-report/` と AI-DLC 自体の導入物は開いていません。テストやビルドは動かしていません。
 
 ## Scope of Analysis
 
 ```yaml
 scope_version: 1
 kind: partial
-intent: top-align-cells
-fingerprint: cd32371125b575af18632a1ff6d17a135adc28eb
+intent: header-cleanup
+fingerprint: 2198ac21d9fd3437af079e0bbd8ba5f53df10091
 analyzed:
   paths:
+    - src/ui/CalendarScreen.tsx
+    - src/ui/CalendarScreen.test.tsx
+    - src/ui/PrintPanel.tsx
+    - src/ui/PrintPanel.test.tsx
+    - src/ui/TitleInput.tsx
+    - src/ui/TitleInput.test.tsx
     - src/ui/WeekdayCalendar.tsx
     - src/ui/WeekdayCalendar.test.tsx
+    - src/i18n/messages.ts
+    - src/i18n/messages.test.ts
+    - src/styles/app.css
+    - e2e/u4-print-finish.spec.ts
+  components:
+    - CalendarScreen
+    - WeekdayCalendar
+    - PrintPanel
+    - TitleInput
+    - messages
+    - app.css
+shallow:
+  paths:
     - src/ui/TypeBadge.tsx
     - src/ui/TypeBadge.test.tsx
     - src/ui/TypeDot.tsx
     - src/ui/AddTypeButton.tsx
     - src/ui/AddTypeButton.test.tsx
     - src/ui/PrintSheet.tsx
-    - src/styles/app.css
+    - src/ui/PrintSheet.test.tsx
+    - src/ui/LanguageSwitch.tsx
+    - src/ui/__fixtures__/screen.tsx
     - src/domain/WeeklyArrangement.ts
     - src/domain/model/defaults.ts
-  components:
-    - WeekdayCalendar
-    - TypeBadge
-    - TypeDot
-    - AddTypeButton
-    - PrintSheet
-    - WeeklyArrangement
-    - app.css
-shallow:
-  paths:
     - ./
-    - src/ui/CalendarScreen.tsx
     - src/ui/TypeEditor.tsx
     - src/ui/
     - src/domain/GarbageCatalog.ts
     - src/domain/editorDraft.ts
     - src/domain/model/types.ts
-    - src/i18n/messages.ts
     - e2e/u1-walking-skeleton.spec.ts
     - e2e/u2-type-customization.spec.ts
     - e2e/u3-language-and-safety.spec.ts
-    - e2e/u4-print-finish.spec.ts
+    - e2e/u5-alignment.spec.ts
     - playwright.config.ts
+    - index.html
 ```

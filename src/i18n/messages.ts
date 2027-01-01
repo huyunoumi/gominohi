@@ -168,10 +168,10 @@ export const MESSAGES = {
   'reset.ok': { ja: '戻す', en: 'Reset' },
 
   // 印刷（BR5.1〜BR5.3）
-  'print.heading': { ja: '印刷', en: 'Print' },
+  // 見出しはタイトル欄の読み上げ名も兼ねる（GOM-4）。
+  'print.heading': { ja: 'タイトル（任意・30文字まで）', en: 'Title (optional, up to 30 characters)' },
   'print.button': { ja: '一覧表を印刷・PDF にする', en: 'Print / save as PDF' },
   'print.sheetLabel': { ja: '印刷用の一覧表', en: 'Printable table' },
-  'print.titleLabel': { ja: 'タイトル（任意・30文字まで）', en: 'Title (optional, up to 30 characters)' },
   'print.titlePlaceholder': { ja: '例：〇〇町のゴミの日', en: 'e.g. Garbage days' },
   'print.titleCount': { ja: '{count}/30', en: '{count}/30' },
   'print.mobileHint': {

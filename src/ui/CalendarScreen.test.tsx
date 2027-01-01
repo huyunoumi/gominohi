@@ -7,6 +7,8 @@ import { createFailingStore, createMemoryStore } from '../storage/__fixtures__/s
 import { badgeIn, calendarRegion, column, renderScreen } from './__fixtures__/screen';
 
 const WEEKDAY_HEADINGS = ['月', '火', '水', '木', '金', '土', '日'];
+/** 印刷の領域の名前（見出し。タイトル欄の名前も兼ねる、GOM-4）。 */
+const PRINT_REGION = 'タイトル（任意・30文字まで）';
 
 let warn: ReturnType<typeof vi.spyOn>;
 
@@ -17,7 +19,7 @@ beforeEach(() => {
 describe('CalendarScreen（起動の流れ）', () => {
   it('保存データがなければ、初期の5種類を7曜日に並べる', () => {
     renderScreen(createMemoryStore());
-    const headings = within(calendarRegion()).getAllByRole('heading', { level: 3 });
+    const headings = within(calendarRegion()).getAllByRole('heading', { level: 2 });
     expect(headings.map((h) => h.textContent)).toEqual(WEEKDAY_HEADINGS);
     expect(badgeIn('mon', 'burnable')).toBeInTheDocument();
     expect(badgeIn('thu', 'burnable')).toBeInTheDocument();
@@ -72,9 +74,13 @@ describe('CalendarScreen（起動の流れ）', () => {
       expect(level).toBeLessThanOrEqual(deepest + 1);
       deepest = Math.max(deepest, level);
     }
-    const regions = screen.getAllByRole('region').map((r) => r.getAttribute('aria-labelledby'));
+    // 曜日カレンダーは見えない名前（aria-label）、印刷は見出し（aria-labelledby）で名前を付ける（GOM-4 NFR1）。
+    const regions = screen
+      .getAllByRole('region')
+      .map((r) => r.getAttribute('aria-labelledby') ?? r.getAttribute('aria-label'));
+    expect(regions).not.toContain(null);
     expect(screen.getByRole('region', { name: '曜日カレンダー' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: '印刷' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: PRINT_REGION })).toBeInTheDocument();
     expect(new Set(regions).size).toBe(regions.length);
   });
 
@@ -128,7 +134,7 @@ describe('CalendarScreen — U2 の追加・削除・知らせ', () => {
     const add = screen.getByTestId('add-type');
     expect(buttons[0]).toBe(add);
     const calendar = calendarRegion();
-    const print = screen.getByRole('region', { name: '印刷' });
+    const print = screen.getByRole('region', { name: PRINT_REGION });
     expect(calendar.contains(add)).toBe(false);
     expect(print.contains(add)).toBe(false);
     expect(calendar.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -446,7 +452,7 @@ describe('CalendarScreen — U3 の言語の切り替え（BR1.3・BR1.4・NFR3.
     await user.selectOptions(screen.getByLabelText('表示の言語'), 'en');
 
     expect(screen.getByRole('heading', { level: 1, name: 'Garbage Day Calendar' })).toBeInTheDocument();
-    const headings = within(calendarRegion(EN_REGION)).getAllByRole('heading', { level: 3 });
+    const headings = within(calendarRegion(EN_REGION)).getAllByRole('heading', { level: 2 });
     expect(headings.map((h) => h.textContent)).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
     expect(badgeIn('fri', 'non-burnable', EN_REGION)).toHaveTextContent('[2nd & 4th]');
     expect(screen.getByTestId('print-title').textContent).toBe('Garbage Day Calendar');

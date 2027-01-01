@@ -118,6 +118,7 @@ export function PrintPanel({ language, title, titleRevision, onSaveTitle, onPrin
       <TitleInput
         value={current.text}
         language={language}
+        labelledBy="print-heading"
         onChange={changeText}
         onBlur={() => saveNow(latest.current)}
       />

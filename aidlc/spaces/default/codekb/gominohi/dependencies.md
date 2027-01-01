@@ -64,9 +64,21 @@ flowchart TD
 
 テキストでの代わり：`CalendarScreen` が `WeekdayCalendar`・`AddTypeButton`・`TypeEditor`・`PrintPanel`・`PrintSheet` と、`GarbageCatalog`・`WeeklyArrangement`・`PrintSheetModel`・`SettingsStorage`・`Localization` を使う。`WeekdayCalendar` と `PrintSheet` はどちらも `TypeBadge`（中で `TypeDot`）を使い、`WeeklyArrangement` の曜日の名前を使う。`TypeBadge` は `WeeklyArrangement` の `spokenWeeks`・`weekdayLong` を使う。`AddTypeButton` は `messages` だけを使う。`TypeEditor` は `editorDraft` を使う。`GarbageCatalog` は `validateDraft`・`parseGarbageTypes`・`defaults` を使い、型はどれも `types` から取る。`SettingsStorage` は `browserStore` と `log` を使う。ファイルの循環の参照はありません。スタイルは `App` が `app.css` を1回取り込むだけで、部品ごとの CSS の取り込みはありません。
 
-## GOM-2 で影響を受ける依存
+## GOM-4 で影響を受ける依存
 
-曜日カレンダーの並びを直すときに触る見込みのある所と、その利用者です（部品ごとの詳細は `component-inventory.md`）。
+3つの見出しを変える・消すときに触る見込みのある所と、その利用者です（くわしくは `architecture.md` の「見出しと読み上げ名（GOM-4 の場所）」）。
+
+| 変える見込みの所 | 使っている所・影響 |
+| --- | --- |
+| `WeekdayCalendar.tsx` の `h2#calendar-heading` と `aria-labelledby` | 領域の名前「曜日カレンダー」：`src/ui/__fixtures__/screen.tsx`（`calendarRegion`・`column`・`badgeIn`）を使う部品のテスト、`WeekdayCalendar.test.tsx`、`CalendarScreen.test.tsx`（`EN_REGION` を含む）、`e2e/u1`・`u2`・`u3` の `column()`。見出しの階層のテスト（h1 → h3 になる） |
+| `PrintPanel.tsx` の `h2#print-heading` の文言 | 領域の名前「印刷」：`CalendarScreen.test.tsx` 77・131行、`PrintSheet.test.tsx` 115行 |
+| `TitleInput.tsx` の `label` | 欄の読み上げ名：`TitleInput.test.tsx`、`e2e/u4-print-finish.spec.ts` 76行。`data-testid="title-input"` で取るテストは影響なし |
+| `messages.ts` の `calendar.heading`・`print.heading`・`print.titleLabel` | `messages.test.ts`（163・173行と全鍵の確かめ）。`calendar.heading` を消すと鍵が使われなくなる |
+| `app.css` の `.card h2`・`.title-input__label` | カードの中の余白と欄の上の見た目だけ。印刷は `.print-panel` ごと隠れるので変わらない |
+
+## GOM-2 で影響を受けた依存（記録）
+
+曜日カレンダーの並びを直したときに見込んだ所と、その利用者です。
 
 | 変える見込みの所 | 使っている所・影響 |
 | --- | --- |

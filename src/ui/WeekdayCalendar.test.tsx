@@ -13,15 +13,26 @@ function renderCalendar(types: GarbageType[] = defaultTypesForTest(), onEdit = v
 }
 
 describe('WeekdayCalendar', () => {
-  it('見出し「曜日カレンダー」（h2）の領域を作る', () => {
+  it('名前「曜日カレンダー」の領域を作り、その見出しも文字も画面に出さない（GOM-4 FR1.1・NFR1）', () => {
     const { region } = renderCalendar();
-    expect(within(region).getByRole('heading', { level: 2, name: '曜日カレンダー' })).toBeInTheDocument();
+    expect(region).toHaveAttribute('aria-label', '曜日カレンダー');
+    expect(within(region).queryByRole('heading', { name: '曜日カレンダー' })).toBeNull();
+    expect(within(region).queryByText('曜日カレンダー')).toBeNull();
+    expect(region.querySelector('#calendar-heading')).toBeNull();
   });
 
-  it('月〜日の7列を、曜日の見出し（h3）つきで並べる', () => {
+  it('英語の画面では、名前 "Weekly calendar" の領域で、その見出しも文字も出さない（GOM-4 FR1.1・NFR1）', () => {
+    render(<WeekdayCalendar columns={arrange(defaultTypesForTest(), 'en')} language="en" onEdit={vi.fn()} />);
+    const region = screen.getByRole('region', { name: 'Weekly calendar' });
+    expect(within(region).queryByRole('heading', { name: 'Weekly calendar' })).toBeNull();
+    expect(within(region).queryByText('Weekly calendar')).toBeNull();
+  });
+
+  it('月〜日の7列を、曜日の見出し（h2）つきで並べる（GOM-4 NFR2）', () => {
     const { region } = renderCalendar();
-    const headings = within(region).getAllByRole('heading', { level: 3 });
+    const headings = within(region).getAllByRole('heading', { level: 2 });
     expect(headings.map((h) => h.textContent)).toEqual(['月', '火', '水', '木', '金', '土', '日']);
+    expect(within(region).queryAllByRole('heading', { level: 3 })).toHaveLength(0);
     expect(within(region).getAllByTestId(/^calendar-column-/)).toHaveLength(7);
   });
 
@@ -82,5 +93,12 @@ describe('WeekdayCalendar — 曜日をまたいで行をそろえるスタイ�
   it('列と列の中の一覧は、行を subgrid で受け継ぐ', () => {
     expect(ruleOf('.calendar-column')).toContain('grid-template-rows: subgrid');
     expect(ruleOf('.calendar-column__items')).toContain('grid-template-rows: subgrid');
+  });
+});
+
+describe('WeekdayCalendar — カードの見出しのスタイルを曜日の見出しに効かせない（GOM-4 NFR2・NFR4）', () => {
+  it('カードの見出しの指定は、カードの子の h2 だけに効く（.card > h2）', () => {
+    expect(appCss).not.toMatch(/\.card h2\b/);
+    expect(appCss.match(/\.card > h2\s*\{/g)).toHaveLength(2);
   });
 });
