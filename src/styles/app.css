@@ -212,7 +212,8 @@ button:focus-visible {
   padding: 16px;
 }
 
-.card h2 {
+/* カードの子の見出しだけに効かせる（曜日カレンダーの曜日の h2 には効かせない、GOM-4）。 */
+.card > h2 {
   font-size: 18px;
   font-weight: 700;
   margin-bottom: 8px;
@@ -777,10 +778,6 @@ fieldset[aria-invalid='true'] .week-toggles {
   gap: 4px;
 }
 
-.title-input__label {
-  font-weight: 700;
-}
-
 .title-input__control {
   box-sizing: border-box;
   width: 100%;
@@ -832,7 +829,7 @@ fieldset[aria-invalid='true'] .week-toggles {
     padding: 0 24px;
   }
 
-  .card h2 {
+  .card > h2 {
     font-size: 20px;
   }
 

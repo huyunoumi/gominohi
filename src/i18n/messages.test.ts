@@ -160,17 +160,25 @@ describe('文言の表 — U3 で足す文言（frontend-components.md 3）', ()
 });
 
 describe('文言の表 — U4 で足す文言', () => {
-  const U4_KEYS = ['print.titleLabel', 'print.titlePlaceholder', 'print.titleCount', 'print.mobileHint'] as const;
+  const U4_KEYS = ['print.titlePlaceholder', 'print.titleCount', 'print.mobileHint'] as const;
 
-  it('U4 の文言4つに日本語と英語がある', () => {
+  it('U4 の文言3つに日本語と英語がある', () => {
     for (const key of U4_KEYS) {
       expect(messageText('ja', key).length).toBeGreaterThan(0);
       expect(messageText('en', key).length).toBeGreaterThan(0);
     }
   });
 
-  it('ラベルは「タイトル（任意・30文字まで）」、文字数は「n/30」', () => {
-    expect(messageText('ja', 'print.titleLabel')).toBe('タイトル（任意・30文字まで）');
+  it('印刷の見出しは「タイトル（任意・30文字まで）」（GOM-4 FR2.1）', () => {
+    expect(messageText('ja', 'print.heading')).toBe('タイトル（任意・30文字まで）');
+    expect(messageText('en', 'print.heading')).toBe('Title (optional, up to 30 characters)');
+  });
+
+  it('タイトル欄のラベルの文言は、見出しにまとめたのでもう無い（GOM-4 前提 A2）', () => {
+    expect((MESSAGES as Record<string, unknown>)['print.titleLabel']).toBeUndefined();
+  });
+
+  it('文字数は「n/30」', () => {
     expect(messageText('ja', 'print.titleCount', { count: 7 })).toBe('7/30');
     expect(messageText('en', 'print.titleCount', { count: 7 })).toBe('7/30');
   });

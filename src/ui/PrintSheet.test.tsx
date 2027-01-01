@@ -112,7 +112,7 @@ describe('PrintPanel と PrintSheet', () => {
   it('印刷ボタンでブラウザの印刷機能を呼ぶ', async () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
     const { user } = renderScreen(createMemoryStore());
-    const region = screen.getByRole('region', { name: '印刷' });
+    const region = screen.getByRole('region', { name: 'タイトル（任意・30文字まで）' });
     await user.click(within(region).getByTestId('print-button'));
     expect(print).toHaveBeenCalledTimes(1);
   });

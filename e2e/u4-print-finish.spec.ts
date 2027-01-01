@@ -73,7 +73,8 @@ test('流れ1：タイトルを入れる → 開き直しても残る → 印刷
   await watchPage(page);
   await page.goto('/');
   const input = page.getByTestId('title-input');
-  await expect(page.getByLabel('タイトル（任意・30文字まで）')).toBeVisible();
+  // 印刷の領域も同じ見出しで名前が付くので、欄は役割で絞って探す（GOM-4）
+  await expect(page.getByRole('textbox', { name: 'タイトル（任意・30文字まで）' })).toBeVisible();
   await input.fill('〇〇町のゴミの日');
   await expect(page.getByTestId('title-count')).toHaveText('8/30');
   // 0.5秒の区切りで保存される

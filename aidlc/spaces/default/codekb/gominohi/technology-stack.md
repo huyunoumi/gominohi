@@ -1,6 +1,6 @@
 # Technology Stack
 
-版は `package.json` に書かれた範囲です（実際に入る版は `package-lock.json` で固定。前回も今回も開いていません）。GOM-2 のスキャンでは `package.json` を開き直しておらず、下の表は前回（GOM-1 の全体スキャン）の記録のままです。依存の向きと役割は `dependencies.md` を見てください。
+版は `package.json` に書かれた範囲です（実際に入る版は `package-lock.json` で固定。前回も今回も開いていません）。GOM-2・GOM-4 のスキャンでは `package.json` を開き直しておらず、版の表は GOM-1 の全体スキャンの記録のままです。依存の向きと役割は `dependencies.md` を見てください。
 
 ## 言語と実行環境
 
@@ -18,7 +18,7 @@
 | React | `^19.3.1` | 関数の部品と Hooks。`ErrorBoundary` だけクラス |
 | react-dom | `^19.3.1` | `createRoot`（記録の受け口つき）、`createPortal`、`flushSync` |
 | @tabler/icons-react | `^3.60.0` | 線画のアイコン13個を名前で取り込む（MIT） |
-| CSS | 1ファイル（`src/styles/app.css`、1012行） | CSS の変数、grid（曜日カレンダーの列・列の中・バッジ）、flex（バッジの中の横並び・追加のボタン）、`@media (min-width: 768px)`、`@media print`、`@page`。`:has()` はお知らせの `.notice-list:has(...)`（138行）だけ。`subgrid` と `grid-template-rows` は未使用。`align-content: start` は編集画面の `.editor__body`（418行）だけで使っている |
+| CSS | 1ファイル（`src/styles/app.css`、1057行） | CSS の変数、grid（曜日カレンダーの列・列の中・バッジ）、flex（バッジの中の横並び・追加のボタン・印刷の操作の領域）、`@media (min-width: 768px)`、`@media print`、`@page`。`:has()` はお知らせの `.notice-list:has(...)` だけ。768px 以上の曜日カレンダーで `grid-template-rows` と `subgrid` を使う（GOM-2）。読み上げにだけ出す `.visually-hidden` がある |
 
 ルーター・状態管理の部品・CSS の部品・外部のフォントは使っていません。
 

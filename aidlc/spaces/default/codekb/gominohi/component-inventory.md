@@ -1,6 +1,6 @@
 # Component Inventory
 
-各部品の責任と依存の一覧です（この一覧の持ち主はこのファイルです。ほかの文書はここを参照します）。見出しの名前は `reverse-engineering-timestamp.md` の `components` と同じにしています。GOM-2 のスキャンで深く読み直したのは `WeekdayCalendar`・`TypeBadge`・`TypeDot`・`AddTypeButton`・`PrintSheet`・`WeeklyArrangement`・`app.css` です。ほかの部品は前回（GOM-1 の全体スキャン）の記録に、GOM-1 の差分で変わった所だけを直しています。
+各部品の責任と依存の一覧です（この一覧の持ち主はこのファイルです。ほかの文書はここを参照します）。見出しの名前は `reverse-engineering-timestamp.md` の `components` と同じにしています。GOM-4 のスキャン（今回）で深く読み直したのは `CalendarScreen`・`WeekdayCalendar`・`PrintPanel`・`TitleInput`・`messages`・`app.css` です。`TypeBadge`・`PrintSheet` は GOM-2 の差分だけを見て直しました。ほかの部品は前回までの記録のままです。
 
 ## 入口
 
@@ -25,23 +25,25 @@
   - `openAdd()` は `catalog.canAdd()` だけで判断（349〜351行）。`atLimit`（356行）を `AddTypeButton` の `disabled` と `limit-notice` に使う
   - 描画：`main.app__main` の中に `empty-notice` → `limit-notice` → `WeekdayCalendar` → `AddTypeButton` → `PrintPanel` → `ResetButton`（372〜398行）。追加の `TypeEditor` は `key="add"`（399〜407行）
 - 曜日カレンダーには `columns`（`arrange(types, language)`）と `types` を渡す。列やバッジの見た目には関わらない。
+- 見出し：自分で描くのは `h1`（`app.title`）だけ。`h2` は `WeekdayCalendar` と `PrintPanel` が持つ。フォーカスの戻し先は `main` の ref（`calendarRef`）から `data-testid` で探すので、見出しには頼らない。
+- テスト：`src/ui/CalendarScreen.test.tsx`（705行）。見出しの階層が飛ばないこと・2つの領域の名前「曜日カレンダー」「印刷」（66〜79行）、追加ボタンが2つの領域の間にあること（124〜136行）、文字を打ち込む欄はタイトルと名前だけ（81〜96行）、英語の領域名 `EN_REGION`（326行）。
 - 依存：`GarbageCatalog`、`PrintSheetModel`、`WeeklyArrangement`、`SettingsStorage`、`Localization`、`detectLanguage`、`browserLanguages`、`log`、各部品
 
 ### WeekdayCalendar
 - 場所：`src/ui/WeekdayCalendar.tsx`（59行）
-- 責任：見出し「曜日カレンダー」（h2、`id="calendar-heading"`）の `section.card.calendar`（`data-testid="weekday-calendar"`）に、`div.calendar-grid` と月〜日の7列を描く。
+- 責任：見出し「曜日カレンダー」（h2、`id="calendar-heading"`、`calendar.heading`）の `section.card.calendar`（`aria-labelledby="calendar-heading"`、`data-testid="weekday-calendar"`）に、`div.calendar-grid` と月〜日の7列を描く。`h2` は `section` の読み上げ名の元（GOM-4 で消す見込みの所）。
 - 列のマークアップ：`div.calendar-column`（`role="group"`、`aria-labelledby="calendar-day-<曜日>"`、`data-testid="calendar-column-<曜日>"`）の中に、`h3.calendar-column__day`（曜日の短い名前）と、ゴミがあれば `ul.calendar-column__items` の `li` ごとに `TypeBadge`、なければ `p.calendar-column__none`（「なし」）。
 - 読み上げ用に、各ゴミの週（`weeksOf(types, typeId)`：第N週なら `rule.weeks`、毎週なら空）を `TypeBadge` に渡す。
 - GOM-1 で、列の中の追加ボタン（`AddButton`）と props の `onAdd`・`addState`、型 `AddState` はなくなった。
-- 並びのスタイルとずれの見込み（GOM-2 の場所）は `architecture.md` の「曜日カレンダーの並び（GOM-2 の場所）」と `app.css` の項。
-- テスト：`src/ui/WeekdayCalendar.test.tsx`（見出し、7列の順、「なし」、列の中の順、`onEdit`、列に追加のボタンがないこと）。見た目の位置は確かめていない。
+- 並びのスタイル（GOM-2 で subgrid になった）は `architecture.md` の「曜日カレンダーの並び（GOM-2 のあと）」と `app.css` の項。
+- テスト：`src/ui/WeekdayCalendar.test.tsx`（86行：領域を名前「曜日カレンダー」で取る `renderCalendar`、見出し h2、7列の順、「なし」、列の中の順、`onEdit`、列に追加のボタンがないこと、GOM-2 の行の数と subgrid の指定を `app.css?raw` で確かめる）。位置は `e2e/u5-alignment.spec.ts` が実ブラウザで測る。
 - 依存：`TypeBadge`、`WeeklyArrangement`（`weekdayShort`）、`messages`
 
 ### TypeBadge
 - 場所：`src/ui/TypeBadge.tsx`（54行）
-- 責任：ゴミの種類のバッジ（BR3.4）。中身は共通の `BadgeContent`：週の印があれば `span.week-mark`、その下に `span.type-badge__body`（`TypeDot` と `span.type-badge__name`）。印・アイコン・名前のどれも省かない。
+- 責任：ゴミの種類のバッジ（BR3.4）。中身は共通の `BadgeContent`：上に `span.type-badge__body`（`TypeDot` と `span.type-badge__name`）、その下に週の印 `span.week-mark`、印がなければ同じ高さの見えない `span.week-mark.week-mark--empty`（`aria-hidden`）（GOM-2）。印・アイコン・名前のどれも省かない。
 - 画面では編集を開く `button.type-badge`（`aria-label` は `badge.label`：「金曜日、第2・第4週、燃えないゴミ、編集する」、`data-testid="type-badge-<id>"`、`data-type-id`）。印刷（`variant="print"`）または `onEdit` なしでは `div.type-badge.type-badge--print` で押せない。
-- 週の印はバッジの中の別の行になるので、印のあるバッジだけ高くなる（GOM-2 の横のずれの原因の見込み）。
+- GOM-2 で、印のない種類にも空きを置き、バッジの高さがそろうようになった。
 - テスト：`src/ui/TypeBadge.test.tsx`（印・アイコン・名前、毎週は印なし、読み上げ名、`onEdit`、名前を HTML として扱わない、印刷は押せない、色の値が `colors.ts` と同じか `app.css?raw` で確かめる、絵文字）。
 - 依存：`TypeDot`、`WeeklyArrangement`（`spokenWeeks`・`weekdayLong`）、`messages`
 
@@ -94,13 +96,17 @@
 - 依存：`ModalFrame`
 
 ### PrintPanel
-- 場所：`src/ui/PrintPanel.tsx`
-- 責任：見出し「印刷」（h2）の `section.card.print-panel`。タイトルの欄（0.5秒止まる・欄を離れる・印刷の前に保存）、印刷ボタン（`print-button`）、スマートフォンの案内。曜日カレンダーとは別の領域。
+- 場所：`src/ui/PrintPanel.tsx`（130行）
+- 責任：見出し「印刷」（`h2#print-heading`、`print.heading`）の `section.card.print-panel`（`aria-labelledby="print-heading"`）。タイトルの欄（0.5秒止まる・欄を離れる・印刷の前に保存、`TitleDraft` と変更の番号で外からの変更を見分ける）、印刷ボタン（`print-button`）、スマートフォンの案内。曜日カレンダーとは別の領域。`@media print` で隠れる。
+- GOM-4：見出しの文字を「タイトル（任意・３０文字まで）」にする見込みの所。`h2` は領域の名前の元なので、領域の名前も変わる。
+- テスト：`src/ui/PrintPanel.test.tsx`（保存の時計・変換中・欄を離れる・失敗のやり直し・印刷の順・外からの変更・案内）。見出しや領域の名前は確かめていない（`data-testid` で取る）。
 - 依存：`TitleInput`、`MobilePrintHint`
 
 ### TitleInput
-- 場所：`src/ui/TitleInput.tsx`
-- 責任：タイトルの欄（30文字まで、改行なし、文字数の表示）。
+- 場所：`src/ui/TitleInput.tsx`（61行）
+- 責任：タイトルの欄（見た目の30文字まで、改行なし、変換中は切らない、文字数の表示）。見える `label.title-input__label`（`print.titleLabel`「タイトル（任意・30文字まで）」）を `htmlFor` で欄に結び、欄の読み上げ名にしている。文字数 `span` は `aria-describedby`。`maxlength` は使わない。
+- GOM-4：この `label` の見出しを消す見込みの所。消すなら欄の読み上げ名を別の方法（`aria-labelledby` で印刷の `h2` を指す、`.visually-hidden` で残す など）で残す必要がある。
+- テスト：`src/ui/TitleInput.test.tsx`（ラベルの文字で欄を取る＝日英、自動入力を止める、30文字・改行・貼り付け、変換中、文字数）。
 - 依存：`graphemes`
 
 ### MobilePrintHint
@@ -205,8 +211,8 @@
 - 依存：`messages`、`defaults`、`WeeklyArrangement`
 
 ### messages
-- 場所：`src/i18n/messages.ts`
-- 責任：日英の文言の表と差し込み（`formatMessage`）・並べ方（`joinList`）。追加ボタンの文言は `calendar.add`（「ゴミの種類を追加」）・`calendar.addLimit`、空のときの案内 `calendar.empty`（「「ゴミの種類を追加」から追加してください」）、上限の知らせ `calendar.limitNotice`。GOM-1 で `calendar.addFull` はなくなった。週の印の形は `weekMark.format`。
+- 場所：`src/i18n/messages.ts`（257行）。テストは `src/i18n/messages.test.ts`（197行：全鍵の日英、差し込みの名前、U2〜U4・GOM-1 の鍵と文、`print.titleLabel` の日本語の文）。
+- 責任：日英の文言の表と差し込み（`formatMessage`）・並べ方（`joinList`）。見出しの鍵は `calendar.heading`・`print.heading`・`print.titleLabel`（どれも1か所でしか使わない。`api-documentation.md` の表）。追加ボタンの文言は `calendar.add`（「ゴミの種類を追加」）・`calendar.addLimit`、空のときの案内 `calendar.empty`（「「ゴミの種類を追加」から追加してください」）、上限の知らせ `calendar.limitNotice`。GOM-1 で `calendar.addFull` はなくなった。週の印の形は `weekMark.format`。
 
 ### detectLanguage
 - 場所：`src/i18n/detectLanguage.ts`
@@ -219,9 +225,10 @@
 ## スタイル
 
 ### app.css
-- 場所：`src/styles/app.css`（1012行）
+- 場所：`src/styles/app.css`（1057行）
 - 責任：すべてのスタイル。区切りの並びは `code-structure.md`。
-- 曜日カレンダー（GOM-2 で触る所）：
+- 見出し・欄（GOM-4 に関係）：`h1, h2, h3` の余白 0・行の高さ 1.3（43〜47行）、`.visually-hidden`（79〜89行）、`.card h2`（215〜219行：18px・太字・下 8px、768px 以上は 20px）、`.print-panel`（764〜768行：縦の flex、間 12px）、`.title-input`（774〜778行：縦の flex、間 4px）、`.title-input__label`（780〜782行：太字。label を消すと使われなくなる）、印刷では `.print-panel` を隠す。
+- 曜日カレンダー（GOM-2 の前の記録。GOM-2 のあとは `architecture.md` の表）：
   - `.calendar-grid`（239〜243行）：grid、1列、間 0。768px 以上は `repeat(7, minmax(0, 1fr))`、間 8px（830〜833行）。`align-items` はなく、列は同じ高さに伸びる。
   - `.calendar-column`（245〜253行）：grid、`grid-template-columns: 48px 1fr`、`align-items: start`、間 8px、上下 8px の余白、上の線、`min-width: 0`。768px 以上は `grid-template-columns: 1fr`、左の線、左 8px の余白（835〜845行）。`grid-template-rows` と `align-content` はない。
   - `.calendar-column__day`（255〜259行）：16px・太字、`padding-top: 10px`（768px 以上は 0、中央そろえ：847〜850行）。
